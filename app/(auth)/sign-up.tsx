@@ -1,0 +1,121 @@
+import AuthFooter from "@/components/AuthFooter";
+import FormInput from "@/components/FormInput";
+import { Link } from "expo-router";
+import React, { useState } from "react";
+import { ActivityIndicator, Text, TouchableOpacity, View } from "react-native";
+
+const SignIn = () => {
+  const [form, setForm] = useState({ email: "", password: "", fullname: "" });
+  const [errors, setErrors] = useState<{ [key: string]: string }>({});
+  const [isLoading, setIsLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+
+  const validateFields = () => {
+    const newErrors: { [key: string]: string } = {};
+
+    if (!form.fullname.trim()) newErrors.fullname = "Full name is required";
+    if (!form.email.trim()) newErrors.email = "Email is required";
+    if (!form.password.trim()) newErrors.password = "Password is required";
+
+    setErrors(newErrors);
+
+    // Return true if no errors
+    return Object.keys(newErrors).length === 0;
+  };
+
+  const submit = async () => {
+    if (!validateFields()) return;
+
+    setIsLoading(true);
+    try {
+      const { fullname, email, password } = form;
+      console.log("Submitted:", fullname, email, password);
+      // Call your API here
+    } catch (err) {
+      console.error("Error submitting:", err);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleChange = (field: keyof typeof form, value: string) => {
+    setForm((prev) => ({ ...prev, [field]: value }));
+
+    // Clear the error for that field if user starts typing
+    if (errors[field as keyof typeof errors]) {
+      setErrors((prev) => ({ ...prev, [field]: "" }));
+    }
+  };
+
+  return (
+    <View className="flex-1 bg-white">
+      <View className="items-center justify-center gap-5 h-44 w-full bg-white pt-16">
+        <Text className="text-2xl font-bold uppercase">Crime-Reporting</Text>
+      </View>
+
+      <View className="bg-primary flex-1 w-full items-start justify-start gap-6 p-6">
+        <Text className="text-2xl font-light text-center w-full">
+          Create Your Secure Account
+        </Text>
+
+        <View className="w-full flex gap-[16px]">
+          {/* Fullname */}
+          <FormInput
+            label="Full Name"
+            value={form.fullname}
+            onChangeText={(text) => handleChange("fullname", text)}
+            placeholder="Enter your fullname"
+            error={errors.fullname}
+          />
+          {/* Email */}
+          <FormInput
+            label="Email Address"
+            value={form.email}
+            onChangeText={(text) => handleChange("email", text)}
+            placeholder="Enter your email"
+            error={errors.email}
+            keyboardType="email-address"
+            textContentType="emailAddress"
+          />
+
+          {/* Password */}
+          <FormInput
+            label="Password"
+            value={form.password}
+            onChangeText={(text) => handleChange("password", text)}
+            placeholder="Enter your password"
+            error={errors.password}
+            secureTextEntry={!showPassword}
+            rightIcon={{
+              name: showPassword ? "eye-off" : "eye",
+              onPress: () => setShowPassword((prev) => !prev),
+            }}
+          />
+          <TouchableOpacity
+            className="bg-[#001026] text-center p-[16px] rounded-[16px] items-center"
+            onPress={submit}
+          >
+            {isLoading ? (
+              <ActivityIndicator size="small" color="white" />
+            ) : (
+              <Text className="text-white-100 font-bold text-lg">Sign Up</Text>
+            )}
+          </TouchableOpacity>
+
+          <View className="flex justify-center flex-row gap-2">
+            <Text className="base-regular text-gray-600">
+              Already have an account?
+            </Text>
+            <Link href="/sign-in" className="base-bold text-lg text-slate-950">
+              Login
+            </Link>
+          </View>
+
+          <AuthFooter />
+        </View>
+      </View>
+    </View>
+  );
+};
+
+export default SignIn;
