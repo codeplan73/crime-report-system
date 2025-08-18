@@ -1,6 +1,6 @@
 import AuthFooter from "@/components/AuthFooter";
 import FormInput from "@/components/FormInput";
-import { Link } from "expo-router";
+import { Link, useRouter } from "expo-router";
 import React, { useState } from "react";
 import { ActivityIndicator, Text, TouchableOpacity, View } from "react-native";
 
@@ -9,6 +9,8 @@ const SignIn = () => {
   const [errors, setErrors] = useState<{ [key: string]: string }>({});
   const [isLoading, setIsLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+
+  const router = useRouter();
 
   const validateFields = () => {
     const newErrors: { [key: string]: string } = {};
@@ -37,6 +39,7 @@ const SignIn = () => {
     try {
       const { email, password } = form;
       console.log("Submitted:", email, password);
+      router.push("/(user)");
       // Call your API here
     } catch (err) {
       console.error("Error submitting:", err);
