@@ -5,31 +5,45 @@ export default function TabLayout() {
   return (
     <Tabs
       screenOptions={{
-        tabBarActiveTintColor: "blue",
-        tabBarActiveBackgroundColor: "#001C3B14",
-        // tabBarItemStyle: { paddingBottom: 5, paddingTop: 5 },
-        // tabBarStyle: { height: 60, paddingBottom: 5 },
         headerShown: false,
-        // tabBarLabelStyle: { fontSize: 12, marginBottom: 5 },
-        // tabBarIconStyle: { marginTop: 5, marginBottom: 5 },
-        tabBarHideOnKeyboard: true,
+        tabBarShowLabel: true,
+        // tabBarActiveTintColor: "#FE8C00",
+        tabBarActiveTintColor: "#001C3B",
+        // tabBarInactiveTintColor: "#1C1B1C",
+        tabBarStyle: {
+          borderTopLeftRadius: 50,
+          borderTopRightRadius: 50,
+          borderBottomLeftRadius: 50,
+          borderBottomRightRadius: 50,
+          marginHorizontal: 20,
+          height: 60,
+          position: "absolute",
+          bottom: 30,
+          backgroundColor: "white",
+          //   shadowColor: "#1a1a1a",
+          //   shadowOffset: { width: 0, height: 2 },
+          //   shadowOpacity: 0.1,
+          //   shadowRadius: 4,
+          //   elevation: 5,
+        },
       }}
     >
       <Tabs.Screen
         name="index"
         options={{
-          title: "Home",
+          title: "Dashboard",
           tabBarIcon: ({ color }) => (
-            <FontAwesome size={28} name="home" color={color} />
+            <FontAwesome size={24} name="home" color={color} />
           ),
         }}
       />
       <Tabs.Screen
         name="report"
         options={{
-          title: "My Report",
+          title: "My Reports",
+
           tabBarIcon: ({ color }) => (
-            <FontAwesome size={28} name="file" color={color} />
+            <FontAwesome size={24} name="file-text-o" color={color} />
           ),
         }}
       />
@@ -37,8 +51,9 @@ export default function TabLayout() {
         name="help"
         options={{
           title: "Help",
+
           tabBarIcon: ({ color }) => (
-            <FontAwesome size={28} name="info" color={color} />
+            <FontAwesome size={24} name="exclamation-circle" color={color} />
           ),
         }}
       />
@@ -46,8 +61,9 @@ export default function TabLayout() {
         name="profile"
         options={{
           title: "Profile",
+
           tabBarIcon: ({ color }) => (
-            <FontAwesome size={28} name="user" color={color} />
+            <FontAwesome size={24} name="user-circle" color={color} />
           ),
         }}
       />
