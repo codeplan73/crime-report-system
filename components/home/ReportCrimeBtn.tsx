@@ -5,7 +5,7 @@ const ReportCrimeBtn = ({ handlePress }: { handlePress: () => void }) => {
   return (
     <TouchableOpacity
       onPress={handlePress}
-      className="bg-slate-800 rounded-xl px-6 py-3 mt-5 w-full"
+      className="bg-slate-800 rounded-xl px-6 py-3 mt-5  max-w-max"
     >
       <Text className="text-white text-center text-base font-semibold">
         Report A Crime

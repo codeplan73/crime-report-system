@@ -4,7 +4,7 @@ import { Text, View } from "react-native";
 
 const HelpInfo = () => {
   return (
-    <View className="bg-white rounded-2xl p-6">
+    <View className="bg-white rounded-2xl p-6 mb-16">
       <Text className="text-lg font-semibold text-gray-900 mb-4">
         Need help understanding the process?
       </Text>
