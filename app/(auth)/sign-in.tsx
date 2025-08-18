@@ -97,10 +97,21 @@ const SignIn = () => {
             <Text className="base-regular text-gray-600">
               {`Don't have an account?`}
             </Text>
-            <Link href="/sign-up" className="base-bold text-lg text-slate-950">
+            <Link href="/sign-up" className="base-bold text-slate-950">
               SignUp
             </Link>
           </View>
+          {/* <View className="flex justify-center flex-row gap-2">
+            <Text className="base-regular text-gray-600">
+              {`Don't have an account?`}
+            </Text>
+            <Link
+              href="/multiform"
+              className="base-bold text-lg text-slate-950"
+            >
+              Check Multi-Form
+            </Link>
+          </View> */}
 
           <AuthFooter />
         </View>

@@ -106,7 +106,7 @@ const SignIn = () => {
             <Text className="base-regular text-gray-600">
               Already have an account?
             </Text>
-            <Link href="/sign-in" className="base-bold text-lg text-slate-950">
+            <Link href="/sign-in" className="base-bold text-slate-950">
               Login
             </Link>
           </View>

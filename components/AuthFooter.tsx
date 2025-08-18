@@ -1,13 +1,20 @@
-import { MaterialCommunityIcons } from "@expo/vector-icons";
+import { icons } from "@/constants/icon";
+// import { MaterialCommunityIcons } from "@expo/vector-icons";
 import React from "react";
-import { Text, TouchableOpacity, View } from "react-native";
+import { Image, Text, TouchableOpacity, View } from "react-native";
 
 const AuthFooter = () => {
   return (
     <View className="mt-5">
       <TouchableOpacity className="bg-[#D5E3FF] p-[16px] rounded-[16px] flex-row items-center justify-center gap-2">
-        <MaterialCommunityIcons name="google" size={22} color="#001C3B" />
-        <Text className="font-semibold text-[14px] text-primary">
+        {/* <MaterialCommunityIcons name="google" size={22} color="#001C3B" /> */}
+        <Image
+          source={icons.google}
+          className="h-[24px] w-[24px]"
+          resizeMode="contain"
+        />
+
+        <Text className="font-semibold text-[14px] text-slate-950">
           Create Account With Google
         </Text>
       </TouchableOpacity>
