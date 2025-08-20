@@ -1,7 +1,19 @@
-import { Slot } from "expo-router";
+import LoadingScreen from "@/components/LoadingScreen";
+import { useAuth } from "@/providers/AuthProvider";
+import { Redirect, Slot } from "expo-router";
 import { KeyboardAvoidingView, Platform, ScrollView, View } from "react-native";
 
 export default function AuthLayout() {
+  const { session, loading } = useAuth();
+
+  if (loading) {
+    return <LoadingScreen />;
+  }
+
+  if (session) {
+    return <Redirect href={"/(user)"} />;
+  }
+
   return (
     <KeyboardAvoidingView
       className="flex-1"

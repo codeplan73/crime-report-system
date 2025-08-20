@@ -1,8 +1,15 @@
 import AuthFooter from "@/components/AuthFooter";
 import FormInput from "@/components/FormInput";
+import { supabase } from "@/lib/supabase";
 import { Link, useRouter } from "expo-router";
 import React, { useState } from "react";
-import { ActivityIndicator, Text, TouchableOpacity, View } from "react-native";
+import {
+  ActivityIndicator,
+  Alert,
+  Text,
+  TouchableOpacity,
+  View,
+} from "react-native";
 
 const SignIn = () => {
   const [form, setForm] = useState({ email: "", password: "" });
@@ -38,15 +45,35 @@ const SignIn = () => {
     setIsLoading(true);
     try {
       const { email, password } = form;
-      console.log("Submitted:", email, password);
-      router.push("/(user)");
+      // console.log("Submitted:", email, password);
+      // router.push("/(user)");
       // Call your API here
+
+      const { error } = await supabase.auth.signInWithPassword({
+        email,
+        password,
+      });
+
+      if (error) {
+        // console.error("Error signing in:", error);
+        setIsLoading(false);
+        Alert.alert("Error", error.message);
+        return;
+      }
     } catch (err) {
       console.error("Error submitting:", err);
     } finally {
       setIsLoading(false);
     }
   };
+
+  if (isLoading) {
+    return (
+      <View className="flex-1 items-center justify-center bg-black/50">
+        <ActivityIndicator size="large" color="#ffffff" />
+      </View>
+    );
+  }
 
   return (
     <View className="flex-1 bg-white">
@@ -104,18 +131,6 @@ const SignIn = () => {
               SignUp
             </Link>
           </View>
-          {/* <View className="flex justify-center flex-row gap-2">
-            <Text className="base-regular text-gray-600">
-              {`Don't have an account?`}
-            </Text>
-            <Link
-              href="/multiform"
-              className="base-bold text-lg text-slate-950"
-            >
-              Check Multi-Form
-            </Link>
-          </View> */}
-
           <AuthFooter />
         </View>
       </View>

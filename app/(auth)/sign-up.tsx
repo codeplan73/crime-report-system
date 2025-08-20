@@ -1,8 +1,15 @@
 import AuthFooter from "@/components/AuthFooter";
 import FormInput from "@/components/FormInput";
+import { supabase } from "@/lib/supabase";
 import { Link } from "expo-router";
 import React, { useState } from "react";
-import { ActivityIndicator, Text, TouchableOpacity, View } from "react-native";
+import {
+  ActivityIndicator,
+  Alert,
+  Text,
+  TouchableOpacity,
+  View,
+} from "react-native";
 
 const SignIn = () => {
   const [form, setForm] = useState({ email: "", password: "", fullname: "" });
@@ -23,21 +30,6 @@ const SignIn = () => {
     return Object.keys(newErrors).length === 0;
   };
 
-  const submit = async () => {
-    if (!validateFields()) return;
-
-    setIsLoading(true);
-    try {
-      const { fullname, email, password } = form;
-      console.log("Submitted:", fullname, email, password);
-      // Call your API here
-    } catch (err) {
-      console.error("Error submitting:", err);
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
   const handleChange = (field: keyof typeof form, value: string) => {
     setForm((prev) => ({ ...prev, [field]: value }));
 
@@ -46,6 +38,40 @@ const SignIn = () => {
       setErrors((prev) => ({ ...prev, [field]: "" }));
     }
   };
+
+  const submit = async () => {
+    if (!validateFields()) return;
+
+    setIsLoading(true);
+
+    try {
+      const { data, error } = await supabase.auth.signUp({
+        email: form.email,
+        password: form.password,
+        options: {
+          data: {
+            fullName: form.fullname,
+          },
+        },
+      });
+
+      console.log("Sign Up Data:", data);
+
+      if (error) Alert.alert(error.message);
+    } catch (err) {
+      console.error("Error submitting:", err);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  if (isLoading) {
+    return (
+      <View className="flex-1 items-center justify-center">
+        <ActivityIndicator size="large" color="#0000ff" />
+      </View>
+    );
+  }
 
   return (
     <View className="flex-1 bg-white">

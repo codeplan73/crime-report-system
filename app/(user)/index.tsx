@@ -11,7 +11,7 @@ const HomePage = () => {
   return (
     <SafeAreaView className="flex-1 bg-[#FAF9FC]">
       <ScrollView contentContainerStyle={{ padding: 16, gap: 16 }}>
-        <Header />
+        <Header title="Dashboard" action={true} />
 
         <View className="bg-white rounded-2xl py-6 px-2 items-center ">
           <Text className="text-3xl font-bold text-gray-900">
@@ -44,6 +44,7 @@ const HomePage = () => {
           </Text>
 
           <ReportCrimeBtn
+            title="Report a Crime"
             handlePress={() => console.log("Report a crime pressed")}
           />
         </View>
