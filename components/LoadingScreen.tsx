@@ -10,9 +10,10 @@ export default function LoadingScreen() {
 
 const styles = StyleSheet.create({
   overlay: {
-    flex: 1,
-    backgroundColor: "rgba(0, 0, 0, 0.5)", // semi-transparent black
+    ...StyleSheet.absoluteFillObject, // cover entire parent
+    backgroundColor: "rgba(0,0,0,0.3)", // transparent dim overlay
     justifyContent: "center",
     alignItems: "center",
+    zIndex: 9999,
   },
 });

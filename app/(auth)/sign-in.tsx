@@ -1,5 +1,6 @@
 import AuthFooter from "@/components/AuthFooter";
 import FormInput from "@/components/FormInput";
+import LoadingScreen from "@/components/LoadingScreen";
 import { supabase } from "@/lib/supabase";
 import { Link, useRouter } from "expo-router";
 import React, { useState } from "react";
@@ -26,14 +27,12 @@ const SignIn = () => {
 
     setErrors(newErrors);
 
-    // Return true if no errors
     return Object.keys(newErrors).length === 0;
   };
 
   const handleChange = (field: keyof typeof form, value: string) => {
     setForm((prev) => ({ ...prev, [field]: value }));
 
-    // Clear the error for that field if user starts typing
     if (errors[field as keyof typeof errors]) {
       setErrors((prev) => ({ ...prev, [field]: "" }));
     }
@@ -45,9 +44,6 @@ const SignIn = () => {
     setIsLoading(true);
     try {
       const { email, password } = form;
-      // console.log("Submitted:", email, password);
-      // router.push("/(user)");
-      // Call your API here
 
       const { error } = await supabase.auth.signInWithPassword({
         email,
@@ -55,11 +51,13 @@ const SignIn = () => {
       });
 
       if (error) {
-        // console.error("Error signing in:", error);
         setIsLoading(false);
         Alert.alert("Error", error.message);
         return;
       }
+
+      // Navigate to protected route on success
+      router.push("/(user)");
     } catch (err) {
       console.error("Error submitting:", err);
     } finally {
@@ -67,20 +65,14 @@ const SignIn = () => {
     }
   };
 
-  if (isLoading) {
-    return (
-      <View className="flex-1 items-center justify-center bg-black/50">
-        <ActivityIndicator size="large" color="#ffffff" />
-      </View>
-    );
-  }
-
   return (
     <View className="flex-1 bg-white">
+      {/* Header */}
       <View className="items-center justify-center gap-5 h-56 w-full bg-white pt-16">
         <Text className="text-2xl font-bold uppercase">Crime-Reporting</Text>
       </View>
 
+      {/* Form */}
       <View className="bg-primary flex-1 w-full items-start justify-start gap-6 p-6">
         <Text className="text-2xl font-light text-center w-full">
           Welcome Back
@@ -112,9 +104,11 @@ const SignIn = () => {
             }}
           />
 
+          {/* Submit Button */}
           <TouchableOpacity
             className="bg-[#001026] text-center p-[16px] rounded-[16px] items-center"
             onPress={submit}
+            disabled={isLoading}
           >
             {isLoading ? (
               <ActivityIndicator size="small" color="white" />
@@ -123,6 +117,7 @@ const SignIn = () => {
             )}
           </TouchableOpacity>
 
+          {/* Sign Up Link */}
           <View className="flex justify-center flex-row gap-2">
             <Text className="base-regular text-gray-600">
               {`Don't have an account?`}
@@ -131,9 +126,13 @@ const SignIn = () => {
               SignUp
             </Link>
           </View>
+
           <AuthFooter />
         </View>
       </View>
+
+      {/* Loader Overlay */}
+      {isLoading && <LoadingScreen />}
     </View>
   );
 };

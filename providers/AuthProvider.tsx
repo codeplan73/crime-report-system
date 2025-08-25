@@ -2,7 +2,7 @@ import { supabase } from "@/lib/supabase";
 import { Session } from "@supabase/supabase-js";
 import {
   createContext,
-  PropsWithChildren,
+  ReactNode,
   useContext,
   useEffect,
   useState,
@@ -21,7 +21,11 @@ const AuthContext = createContext<AuthData>({
   profile: null,
 });
 
-export default function AuthProvider({ children }: PropsWithChildren) {
+type AuthProviderProps = {
+  children: ReactNode;
+};
+
+export default function AuthProvider({ children }: AuthProviderProps) {
   const [session, setSession] = useState<null | Session>(null);
   const [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -51,6 +55,7 @@ export default function AuthProvider({ children }: PropsWithChildren) {
       setSession(session);
     });
   }, []);
+
   return (
     <AuthContext.Provider
       value={{
