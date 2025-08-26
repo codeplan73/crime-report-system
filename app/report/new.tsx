@@ -1,4 +1,3 @@
-import { useRouter } from "expo-router";
 import React, { useState } from "react";
 import {
   Image,
@@ -13,12 +12,14 @@ import {
 import * as ImagePicker from "expo-image-picker";
 
 import FormInput from "@/components/FormInput";
+import TextWrapper from "@/components/TextWrapper";
 import { incidentTypes } from "@/constants/data";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import DatePicker from "react-native-date-picker";
 import DropDownPicker from "react-native-dropdown-picker";
 import { KeyboardAwareScrollView } from "react-native-keyboard-aware-scroll-view";
 import { SafeAreaView } from "react-native-safe-area-context";
+import FormHeader from "./_components/FormHeader";
 
 const ReportIncidentScreen = () => {
   const [step, setStep] = useState(1);
@@ -51,8 +52,6 @@ const ReportIncidentScreen = () => {
     otherInfo: "",
     file: "",
   });
-
-  const router = useRouter();
 
   const toggleIncidentType = (type: string) => {
     setForm((prev) => ({
@@ -89,6 +88,8 @@ const ReportIncidentScreen = () => {
   const handleBack = () => setStep((prev) => prev - 1);
 
   const handleSubmit = () => {
+    form.medium = dropdownValue!;
+    // if(!form.date || !form.description || !form.incidentType || !form.)
     console.log("Final Submitted Data:", form);
   };
 
@@ -102,24 +103,7 @@ const ReportIncidentScreen = () => {
           contentContainerStyle={{ flexGrow: 1, padding: 16 }}
           showsVerticalScrollIndicator={false}
         >
-          {/* Header */}
-          <View className="px-4 pb-2 mb-2 border-b border-slate-200">
-            <View className="flex flex-row items-center justify-between gap-2 mb-2">
-              <TouchableOpacity onPress={router.back} className="">
-                <Ionicons name="arrow-back-sharp" size={24} color="#001C3B" />
-              </TouchableOpacity>
-              <Text className="text-2xl font-normal text-slate-800">
-                New Crime Report
-              </Text>
-              <TouchableOpacity onPress={router.back} className="">
-                <Ionicons name="home-outline" size={24} color="#001C3B" />
-              </TouchableOpacity>
-            </View>
-            <Text className="text-sm text-slate-500">Step {step} of 4</Text>
-            <Text className="text-xs text-slate-500">
-              Only provide information you know to be accurate
-            </Text>
-          </View>
+          <FormHeader step={step} />
 
           {/* Step 1: Incident Details */}
           {step === 1 && (
@@ -331,56 +315,43 @@ const ReportIncidentScreen = () => {
                 Review and Submit
               </Text>
               <View className="bg-white rounded-2xl p-4">
-                <View className="mb-4">
-                  <Text className="font-medium text-xl text-slate-800">
-                    Incident Type:
-                  </Text>
-                  <Text className="text-slate-600 text-lg">
-                    {form.incidentType.join(", ")}
-                  </Text>
-                </View>
+                <TextWrapper
+                  label="Incident Type"
+                  value={form.incidentType.join(",")}
+                />
+                <TextWrapper
+                  label="Date & Time:"
+                  value={`${form.date} & ${form.time}`}
+                />
+                <TextWrapper label="Medium" value={dropdownValue!} />
+                <TextWrapper label="Description" value={form.description} />
 
-                <Text className="font-medium text-slate-800 text-xl">
-                  Date & Time:
+                <Text className="font-semibold border-b border-b-slate-400 pb-2 mb-2 text-xl text-slate-800">
+                  Suspect Info
                 </Text>
-                <Text className="text-slate-600 text- mb-4">
-                  {form.date} at {form.time}
-                </Text>
-
-                <Text className="font-medium text-slate-800">Medium:</Text>
-                <Text className="text-slate-600 mb-2">{dropdownValue}</Text>
-
-                <Text className="font-medium text-slate-800">Description:</Text>
-                <Text className="text-slate-600 mb-2">{form.description}</Text>
-
-                <Text className="font-medium text-slate-800">
-                  Suspect Info:
-                </Text>
-                <Text className="text-slate-600">
-                  {form.suspectUsername} | {form.suspectEmail} |{" "}
-                  {form.suspectPhone}
-                </Text>
+                <TextWrapper label="Username" value={form.suspectUsername} />
+                <TextWrapper label="Email" value={form.suspectEmail} />
+                <TextWrapper label="Phone" value={form.suspectPhone} />
+                <TextWrapper label="Socials" value={form.suspectSocialMedia} />
+                <TextWrapper label="Others" value={form.otherInfo} />
               </View>
             </View>
           )}
 
           {/* Navigation Buttons */}
-          <View className="flex-row justify-between mt-8 p-4">
+          <View className="flex-row justify-between  p-4">
             {step > 1 && (
               <TouchableOpacity
                 onPress={handleBack}
-                className="bg-gray-200 px-6 py-3 rounded-2xl shadow"
+                className="  rounded-2xl shadow"
               >
-                <Text className="text-slate-700 font-semibold">Back</Text>
+                <Ionicons name="chevron-back-sharp" color="gray" size={32} />
               </TouchableOpacity>
             )}
 
             {step < 4 ? (
-              <TouchableOpacity
-                onPress={handleNext}
-                className="bg-blue-600 px-6 py-3 rounded-2xl ml-auto shadow"
-              >
-                <Text className="text-white font-semibold">Next</Text>
+              <TouchableOpacity onPress={handleNext} className=" ml-auto">
+                <Ionicons name="chevron-forward-sharp" color="gray" size={32} />
               </TouchableOpacity>
             ) : (
               <TouchableOpacity
