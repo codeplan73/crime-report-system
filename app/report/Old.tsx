@@ -1,58 +1,50 @@
-import Button from "@/components/Button";
-import FormInput from "@/components/FormInput";
+import { useRouter } from "expo-router";
 import React, { useState } from "react";
 import {
+  Alert,
+  Image,
   KeyboardAvoidingView,
+  Modal,
   Platform,
-  ScrollView,
   Text,
   TouchableOpacity,
   View,
 } from "react-native";
+
+import * as ImagePicker from "expo-image-picker";
+
+import FormInput from "@/components/FormInput";
+import TextWrapper from "@/components/TextWrapper";
+import { incidentTypes } from "@/constants/data";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import DatePicker from "react-native-date-picker";
-import { SelectList } from "react-native-dropdown-select-list";
-import { Checkbox } from "react-native-paper";
+import DropDownPicker from "react-native-dropdown-picker";
+import { KeyboardAwareScrollView } from "react-native-keyboard-aware-scroll-view";
 import { SafeAreaView } from "react-native-safe-area-context";
-
-const incidentTypes = [
-  "Phishing / Scam Email",
-  "Online Harassment / Cyberbullying",
-  "Identity Theft",
-  "Hacking / Unauthorized Access",
-  "Financial Fraud",
-  "Ransomware",
-  "Online Impersonation",
-  "Others",
-];
-
-const mediums = [
-  "Social Media",
-  "Email",
-  "Banking Website/App",
-  "Shopping Website",
-  "Messaging App",
-  "Other Website/App",
-];
-
-const data = [
-  { key: "1", value: "Mobiles", disabled: true },
-  { key: "2", value: "Appliances" },
-  { key: "3", value: "Cameras" },
-  { key: "4", value: "Computers", disabled: true },
-  { key: "5", value: "Vegetables" },
-  { key: "6", value: "Diary Products" },
-  { key: "7", value: "Drinks" },
-];
+import FormHeader from "./_components/FormHeader";
 
 const ReportIncidentScreen = () => {
   const [step, setStep] = useState(1);
   const [date, setDate] = useState(new Date());
-  const [selected, setSelected] = useState("");
+  const [showDatePicker, setShowDatePicker] = useState(false);
+  const [showTimePicker, setShowTimePicker] = useState(false);
+
+  const [dropdownOpen, setDropdownOpen] = useState(false);
+  const [dropdownValue, setDropdownValue] = useState(null);
+  const [dropdownItems, setDropdownItems] = useState([
+    { label: "Social Media", value: "Social Media" },
+    { label: "Email", value: "Email" },
+    { label: "Banking Website/App", value: "Banking Website/App" },
+    { label: "Shopping Website", value: "Shopping Website" },
+    { label: "Messaging App", value: "Messaging App" },
+    { label: "Other Website/App", value: "Other Website/App" },
+  ]);
+
   const [form, setForm] = useState({
     incidentType: [] as string[],
     date: "",
     time: "",
-    medium: [] as string[], // multiple selection for UI consistency
+    medium: [] as string[],
     description: "",
     suspectUsername: "",
     suspectEmail: "",
@@ -61,6 +53,8 @@ const ReportIncidentScreen = () => {
     otherInfo: "",
     file: "",
   });
+
+  const router = useRouter();
 
   const toggleIncidentType = (type: string) => {
     setForm((prev) => ({
@@ -71,24 +65,58 @@ const ReportIncidentScreen = () => {
     }));
   };
 
-  const toggleMedium = (medium: string) => {
-    setForm((prev) => ({
-      ...prev,
-      medium: prev.medium.includes(medium)
-        ? prev.medium.filter((m) => m !== medium)
-        : [...prev.medium, medium],
-    }));
-  };
-
   const handleChange = (field: string, value: string) => {
     setForm((prev) => ({ ...prev, [field]: value }));
+  };
+
+  // image upload
+  const pickImage = async () => {
+    // No permissions request is necessary for launching the image library
+    let result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ImagePicker.MediaTypeOptions.Images,
+      allowsEditing: true,
+      aspect: [4, 3],
+      quality: 1,
+    });
+
+    console.log(result);
+
+    if (!result.canceled) {
+      const uri = result.assets[0].uri;
+      setForm((prev) => ({ ...prev, file: uri }));
+    }
   };
 
   const handleNext = () => setStep((prev) => prev + 1);
   const handleBack = () => setStep((prev) => prev - 1);
 
   const handleSubmit = () => {
-    console.log("Final Submitted Data:", form);
+    if (dropdownValue) {
+      setForm((prev) => ({ ...prev, medium: [dropdownValue] }));
+    }
+
+    if (
+      form.incidentType.length === 0 ||
+      !form.date ||
+      !form.time ||
+      form.medium.length === 0 ||
+      !form.description ||
+      !form.suspectUsername ||
+      !form.suspectEmail ||
+      !form.suspectPhone ||
+      !form.suspectSocialMedia ||
+      !form.otherInfo ||
+      !form.file
+    ) {
+      Alert.alert(
+        "Validation Error",
+        "Please fill all fields. If a field is not applicable, enter NIL."
+      );
+      return;
+    }
+    console.log("✅ Final Submitted Data:", form);
+    Alert.alert("Success", "Form submitted successfully!");
+    // router.push("/(user)");
   };
 
   return (
@@ -97,16 +125,28 @@ const ReportIncidentScreen = () => {
         className="flex-1"
         behavior={Platform.OS === "ios" ? "padding" : "height"}
       >
-        <ScrollView className="flex-1 ">
-          {/* Header */}
-          <View className="px-4 py-3 border-b border-gray-200 bg-white">
-            <Text className="text-xl font-bold text-slate-800">
-              New Crime Report
+        <KeyboardAwareScrollView
+          contentContainerStyle={{ flexGrow: 1, padding: 16 }}
+          showsVerticalScrollIndicator={false}
+        >
+          <FormHeader step={step} />
+          {/* <View className="px-4 pb-2 mb-2 border-b border-slate-200">
+            <View className="flex flex-row items-center justify-between gap-2 mb-2">
+              <TouchableOpacity onPress={() => router.back()} className="">
+                <Ionicons name="arrow-back-sharp" size={24} color="#001C3B" />
+              </TouchableOpacity>
+              <Text className="text-2xl font-normal text-slate-800">
+                New Crime Report
+              </Text>
+              <TouchableOpacity onPress={() => router.back()} className="">
+                <Ionicons name="home-outline" size={24} color="#001C3B" />
+              </TouchableOpacity>
+            </View>
+            <Text className="text-sm text-slate-500">Step {step} of 4</Text>
+            <Text className="text-xs text-slate-500">
+              Only provide information you know to be accurate
             </Text>
-            <Text className="text-sm text-slate-500 mt-1">
-              Step {step} of 4
-            </Text>
-          </View>
+          </View> */}
 
           {/* Step 1: Incident Details */}
           {step === 1 && (
@@ -119,16 +159,16 @@ const ReportIncidentScreen = () => {
                   <TouchableOpacity
                     key={type}
                     onPress={() => toggleIncidentType(type)}
-                    className={`px-3 py-2 mb-2 bg-slate-50 rounded-xl border w-[48%] justify-center ${
+                    className={`px-3 py-2 mb-2 rounded-xl border w-[48%] ${
                       form.incidentType.includes(type)
                         ? "bg-slate-800 border-slate-800"
                         : "bg-white border-gray-300"
                     }`}
                   >
                     <Text
-                      className={`text-sm ${
+                      className={`text-sm text-center ${
                         form.incidentType.includes(type)
-                          ? "text-black"
+                          ? "text-white"
                           : "text-slate-600"
                       }`}
                     >
@@ -140,188 +180,232 @@ const ReportIncidentScreen = () => {
 
               {/* Date & Time */}
               <View className="flex-row gap-3 mb-4">
-                <View className="flex-1">
-                  <FormInput
-                    label="Date"
-                    value={form.date}
-                    onChangeText={(text) => handleChange("date", text)}
-                    placeholder="dd/mm/yy"
-                  />
-                </View>
-                <View className="flex-1">
-                  <FormInput
-                    label="Time"
-                    value={form.time}
-                    onChangeText={(text) => handleChange("time", text)}
-                    placeholder="--:--"
-                  />
-                </View>
+                <TouchableOpacity
+                  onPress={() => setShowDatePicker(true)}
+                  className="flex-1 bg-white border border-gray-300 px-4 py-3 rounded-2xl"
+                >
+                  <Text className="text-slate-600 text-sm">Date</Text>
+                  <Text className="text-slate-800 font-medium">
+                    {form.date || "Select date"}
+                  </Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                  onPress={() => setShowTimePicker(true)}
+                  className="flex-1 bg-white border border-gray-300 px-4 py-3 rounded-2xl"
+                >
+                  <Text className="text-slate-600 text-sm">Time</Text>
+                  <Text className="text-slate-800 font-medium">
+                    {form.time || "Select time"}
+                  </Text>
+                </TouchableOpacity>
               </View>
-              <DatePicker date={date} mode="datetime" onDateChange={setDate} />
 
-              <SelectList
-                setSelected={(val: any) => setSelected(val)}
-                data={data}
-                save="value"
-              />
+              {/* Date Modal */}
+              <Modal transparent visible={showDatePicker} animationType="slide">
+                <View className="flex-1 bg-black/50 justify-center items-center">
+                  <View className="bg-white p-4 rounded-2xl w-[90%]">
+                    <DatePicker
+                      mode="datetime"
+                      date={date}
+                      onDateChange={setDate}
+                    />
+                    <TouchableOpacity
+                      onPress={() => {
+                        handleChange("date", date.toDateString());
+                        setShowDatePicker(false);
+                      }}
+                      className="bg-blue-600 mt-4 rounded-xl py-3"
+                    >
+                      <Text className="text-center text-white font-semibold">
+                        Confirm Date
+                      </Text>
+                    </TouchableOpacity>
+                  </View>
+                </View>
+              </Modal>
 
-              {/* Medium (multi-select checkboxes) */}
+              {/* Time Modal */}
+              <Modal transparent visible={showTimePicker} animationType="slide">
+                <View className="flex-1 bg-black/50 justify-center items-center">
+                  <View className="bg-white p-4 rounded-2xl w-[90%]">
+                    <DatePicker
+                      mode="time"
+                      date={date}
+                      onDateChange={setDate}
+                    />
+                    <TouchableOpacity
+                      onPress={() => {
+                        handleChange(
+                          "time",
+                          date.toLocaleTimeString([], {
+                            hour: "2-digit",
+                            minute: "2-digit",
+                          })
+                        );
+                        setShowTimePicker(false);
+                      }}
+                      className="bg-blue-600 mt-4 rounded-xl py-3"
+                    >
+                      <Text className="text-center text-white font-semibold">
+                        Confirm Time
+                      </Text>
+                    </TouchableOpacity>
+                  </View>
+                </View>
+              </Modal>
+
+              {/* Medium */}
               <Text className="text-slate-600 font-medium mb-2">
                 Where did the incident happen?
               </Text>
-              <View className="flex-row flex-wrap justify-between bg-white rounded-2xl border border-gray-300 p-3 mb-4">
-                {mediums.map((m) => (
-                  <TouchableOpacity
-                    key={m}
-                    onPress={() => toggleMedium(m)}
-                    className="flex-row justify-start items-center mb-2"
-                  >
-                    <Checkbox
-                      status={form.medium.includes(m) ? "checked" : "unchecked"}
-                      onPress={() => toggleMedium(m)}
-                    />
-                    <Text className="ml-2 text-slate-700">{m}</Text>
-                  </TouchableOpacity>
-                ))}
-              </View>
+
+              {/* Dropdown Example */}
+              <DropDownPicker
+                open={dropdownOpen}
+                value={dropdownValue}
+                items={dropdownItems}
+                setOpen={setDropdownOpen}
+                setValue={setDropdownValue}
+                setItems={setDropdownItems}
+                placeholder="Select related platform"
+                listMode="SCROLLVIEW"
+                style={{
+                  borderRadius: 16,
+                  borderColor: "#D1D5DB",
+                  marginBottom: 16,
+                }}
+              />
 
               {/* Description */}
               <FormInput
                 label="Please describe what happened"
                 value={form.description}
                 onChangeText={(text) => handleChange("description", text)}
-                placeholder="*Please include a timeline of events, any communication you had, any financial loss incurred, and the impact this has had."
+                placeholder="*Please include a timeline of events, communications, financial loss, and impact."
                 multiline
               />
             </View>
           )}
 
-          {/* Step 2: Suspect Information */}
           {step === 2 && (
-            <View className="p-4">
+            <View className="px-4">
               <Text className="text-lg font-semibold text-slate-700 mb-3">
                 Add Suspect Information
               </Text>
-              <FormInput
-                label="Suspect Name or Username"
-                value={form.suspectUsername}
-                onChangeText={(t) => handleChange("suspectUsername", t)}
-                placeholder="Enter suspect username"
-              />
-              <FormInput
-                label="Suspect Email Address"
-                value={form.suspectEmail}
-                onChangeText={(t) => handleChange("suspectEmail", t)}
-                placeholder="Enter suspect email"
-                keyboardType="email-address"
-              />
-              <FormInput
-                label="Suspect Phone Number"
-                value={form.suspectPhone}
-                onChangeText={(t) => handleChange("suspectPhone", t)}
-                placeholder="Enter suspect phone"
-                keyboardType="phone-pad"
-              />
-              <FormInput
-                label="Suspect Website or Social Media Profile URL"
-                value={form.suspectSocialMedia}
-                onChangeText={(t) => handleChange("suspectSocialMedia", t)}
-                placeholder="Enter profile URL"
-              />
-              <FormInput
-                label="Any other identifying information"
-                value={form.otherInfo}
-                onChangeText={(t) => handleChange("otherInfo", t)}
-                placeholder="Additional details"
-                multiline
-              />
+              <View className="flex gap-6">
+                <FormInput
+                  label="Suspect Name or Username"
+                  value={form.suspectUsername}
+                  onChangeText={(t) => handleChange("suspectUsername", t)}
+                  placeholder="Enter suspect username"
+                />
+                <FormInput
+                  label="Suspect Email Address"
+                  value={form.suspectEmail}
+                  onChangeText={(t) => handleChange("suspectEmail", t)}
+                  placeholder="Enter suspect email"
+                  keyboardType="email-address"
+                />
+                <FormInput
+                  label="Suspect Phone Number"
+                  value={form.suspectPhone}
+                  onChangeText={(t) => handleChange("suspectPhone", t)}
+                  placeholder="Enter suspect phone"
+                  keyboardType="phone-pad"
+                />
+                <FormInput
+                  label="Suspect Website or Social Media Profile URL"
+                  value={form.suspectSocialMedia}
+                  onChangeText={(t) => handleChange("suspectSocialMedia", t)}
+                  placeholder="Enter profile URL"
+                />
+                <FormInput
+                  label="Any other identifying information"
+                  value={form.otherInfo}
+                  onChangeText={(t) => handleChange("otherInfo", t)}
+                  placeholder="Additional details"
+                  multiline
+                />
+              </View>
             </View>
           )}
 
-          {/* Step 3: Upload Evidence */}
           {step === 3 && (
             <View className="p-4">
+              {form.file && (
+                <Image
+                  className="h-52 w-auto rounded-md"
+                  source={{ uri: form.file || "" }}
+                />
+              )}
               <Text className="text-lg font-semibold text-slate-700 mb-3">
                 Upload Supporting Evidence
               </Text>
-              <TouchableOpacity className="border-2 border-dashed border-gray-400 bg-gray-50 h-64 rounded-2xl justify-center items-center">
-                <Text className="text-slate-500">Upload files here ⟳</Text>
+              <TouchableOpacity
+                onPress={pickImage}
+                className="border-2 border-dashed border-gray-400 bg-gray-50 rounded-2xl justify-center items-center flex-row gap-2"
+              >
+                <Text className="text-slate-500">Upload files here</Text>
+                <Ionicons name="cloud-upload" color="#E1E2E7" size={50} />
               </TouchableOpacity>
-
-              <Button
-                className="mt-6"
-                title=" Save & Continue"
-                onPress={handleNext}
-              />
             </View>
           )}
 
-          {/* Step 4: Summary */}
           {step === 4 && (
             <View className="p-4">
-              <Text className="text-lg font-semibold text-slate-700 mb-3">
-                Review Your Report
+              <Text className="text-lg font-normal text-slate-800 mb-4">
+                Review and Submit
               </Text>
-              <View className="bg-white rounded-2xl p-4 border border-gray-200">
-                <Text className="font-medium text-slate-800">
-                  Incident Type:
-                </Text>
-                <Text className="text-slate-600 mb-2">
-                  {form.incidentType.join(", ")}
-                </Text>
+              <View className="bg-white rounded-2xl p-4">
+                <TextWrapper
+                  label="Incident Type"
+                  value={form.incidentType.join(",")}
+                />
+                <TextWrapper
+                  label="Date & Time:"
+                  value={`${form.date} & ${form.time}`}
+                />
+                <TextWrapper label="Medium" value={dropdownValue!} />
+                <TextWrapper label="Description" value={form.description} />
 
-                <Text className="font-medium text-slate-800">Date & Time:</Text>
-                <Text className="text-slate-600 mb-2">
-                  {form.date} at {form.time}
+                <Text className="font-semibold border-b border-b-slate-400 pb-2 mb-2 text-xl text-slate-800">
+                  Suspect Info
                 </Text>
-
-                <Text className="font-medium text-slate-800">Medium:</Text>
-                <Text className="text-slate-600 mb-2">
-                  {form.medium.join(", ")}
-                </Text>
-
-                <Text className="font-medium text-slate-800">Description:</Text>
-                <Text className="text-slate-600 mb-2">{form.description}</Text>
-
-                <Text className="font-medium text-slate-800">
-                  Suspect Info:
-                </Text>
-                <Text className="text-slate-600">
-                  {form.suspectUsername} | {form.suspectEmail} |{" "}
-                  {form.suspectPhone}
-                </Text>
+                <TextWrapper label="Username" value={form.suspectUsername} />
+                <TextWrapper label="Email" value={form.suspectEmail} />
+                <TextWrapper label="Phone" value={form.suspectPhone} />
+                <TextWrapper label="Socials" value={form.suspectSocialMedia} />
+                <TextWrapper label="Others" value={form.otherInfo} />
               </View>
             </View>
           )}
 
           {/* Navigation Buttons */}
-          <View className="flex-row justify-between mt-8 p-4">
+          <View className="flex-row justify-between  p-4">
             {step > 1 && (
               <TouchableOpacity
                 onPress={handleBack}
-                className="bg-gray-300 px-6 py-3 rounded-2xl"
+                className="  rounded-2xl shadow"
               >
-                <Text className="text-slate-700 font-semibold">Back</Text>
+                <Ionicons name="chevron-back-sharp" color="gray" size={32} />
               </TouchableOpacity>
             )}
 
             {step < 4 ? (
-              <TouchableOpacity
-                onPress={handleNext}
-                className="bg-blue-600 px-6 py-3 rounded-2xl ml-auto"
-              >
-                <Text className="text-white font-semibold">Next</Text>
+              <TouchableOpacity onPress={handleNext} className=" ml-auto">
+                <Ionicons name="chevron-forward-sharp" color="gray" size={32} />
               </TouchableOpacity>
             ) : (
               <TouchableOpacity
                 onPress={handleSubmit}
-                className="bg-green-600 px-6 py-3 rounded-2xl ml-auto"
+                className="bg-green-600 px-6 py-3 rounded-2xl ml-auto shadow"
               >
                 <Text className="text-white font-semibold">Submit</Text>
               </TouchableOpacity>
             )}
           </View>
-        </ScrollView>
+        </KeyboardAwareScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>
   );

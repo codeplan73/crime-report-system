@@ -1,5 +1,7 @@
+import { useRouter } from "expo-router";
 import React, { useState } from "react";
 import {
+  Alert,
   Image,
   KeyboardAvoidingView,
   Modal,
@@ -53,6 +55,8 @@ const ReportIncidentScreen = () => {
     file: "",
   });
 
+  const router = useRouter();
+
   const toggleIncidentType = (type: string) => {
     setForm((prev) => ({
       ...prev,
@@ -79,8 +83,8 @@ const ReportIncidentScreen = () => {
     console.log(result);
 
     if (!result.canceled) {
-      form.file = result.assets[0].uri;
-      setImage(result.assets[0].uri);
+      const uri = result.assets[0].uri;
+      setForm((prev) => ({ ...prev, file: uri }));
     }
   };
 
@@ -88,9 +92,32 @@ const ReportIncidentScreen = () => {
   const handleBack = () => setStep((prev) => prev - 1);
 
   const handleSubmit = () => {
-    form.medium = dropdownValue!;
-    // if(!form.date || !form.description || !form.incidentType || !form.)
-    console.log("Final Submitted Data:", form);
+    if (dropdownValue) {
+      setForm((prev) => ({ ...prev, medium: [dropdownValue] }));
+    }
+
+    if (
+      form.incidentType.length === 0 ||
+      !form.date ||
+      !form.time ||
+      form.medium.length === 0 ||
+      !form.description ||
+      !form.suspectUsername ||
+      !form.suspectEmail ||
+      !form.suspectPhone ||
+      !form.suspectSocialMedia ||
+      !form.otherInfo ||
+      !form.file
+    ) {
+      Alert.alert(
+        "Validation Error",
+        "Please fill all fields. If a field is not applicable, enter NIL."
+      );
+      return;
+    }
+    console.log("✅ Final Submitted Data:", form);
+    Alert.alert("Success", "Form submitted successfully!");
+    router.push("/(user)");
   };
 
   return (
@@ -290,10 +317,10 @@ const ReportIncidentScreen = () => {
 
           {step === 3 && (
             <View className="p-4">
-              {image && (
+              {form.file && (
                 <Image
                   className="h-52 w-auto rounded-md"
-                  source={{ uri: image || "" }}
+                  source={{ uri: form.file || "" }}
                 />
               )}
               <Text className="text-lg font-semibold text-slate-700 mb-3">
@@ -326,7 +353,7 @@ const ReportIncidentScreen = () => {
                 <TextWrapper label="Medium" value={dropdownValue!} />
                 <TextWrapper label="Description" value={form.description} />
 
-                <Text className="font-semibold border-b border-b-slate-400 pb-2 mb-2 text-xl text-slate-800">
+                <Text className="font-semibold border-b border-b-slate-500 text-xl text-slate-800">
                   Suspect Info
                 </Text>
                 <TextWrapper label="Username" value={form.suspectUsername} />
@@ -341,24 +368,29 @@ const ReportIncidentScreen = () => {
           {/* Navigation Buttons */}
           <View className="flex-row justify-between  p-4">
             {step > 1 && (
-              <TouchableOpacity
-                onPress={handleBack}
-                className="  rounded-2xl shadow"
-              >
-                <Ionicons name="chevron-back-sharp" color="gray" size={32} />
+              <TouchableOpacity onPress={handleBack} className="shadow">
+                <Text className="">
+                  <Ionicons name="chevron-back-sharp" color="gray" size={32} />
+                </Text>
               </TouchableOpacity>
             )}
 
             {step < 4 ? (
-              <TouchableOpacity onPress={handleNext} className=" ml-auto">
-                <Ionicons name="chevron-forward-sharp" color="gray" size={32} />
+              <TouchableOpacity onPress={handleNext} className="shadow">
+                <Text>
+                  <Ionicons
+                    name="chevron-forward-sharp"
+                    color="gray"
+                    size={32}
+                  />
+                </Text>
               </TouchableOpacity>
             ) : (
               <TouchableOpacity
                 onPress={handleSubmit}
-                className="bg-green-600 px-6 py-3 rounded-2xl ml-auto shadow"
+                className="border border-slate-600 px-6 py-3 rounded-2xl ml-auto shadow flex-row"
               >
-                <Text className="text-white font-semibold">Submit</Text>
+                <Text className=" text-slate-600 font-semibold">Submit </Text>
               </TouchableOpacity>
             )}
           </View>
