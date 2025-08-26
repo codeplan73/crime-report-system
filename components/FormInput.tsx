@@ -29,9 +29,11 @@ const FormInput: React.FC<FormInputProps> = ({
           placeholder={placeholder}
           placeholderTextColor="#888"
           keyboardType={keyboardType}
+          autoCorrect={false}
+          autoCapitalize={"none"}
           secureTextEntry={secureTextEntry}
           textContentType={textContentType}
-          textAlignVertical="center"
+          textAlignVertical="top"
           style={{
             paddingVertical: 10, // fixes clipping
             minHeight: 45, // consistent height

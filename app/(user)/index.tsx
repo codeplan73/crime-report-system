@@ -1,13 +1,15 @@
+import { useRouter } from "expo-router";
+import React from "react";
+import { ScrollView, Text, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+
 import Header from "@/components/home/Header";
 import HelpInfo from "@/components/home/HelpInfo";
 import ReportCrimeBtn from "@/components/home/ReportCrimeBtn";
 import ReportList from "@/components/home/ReportList";
 
-import React from "react";
-import { ScrollView, Text, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
-
 const HomePage = () => {
+  const router = useRouter();
   return (
     <SafeAreaView className="flex-1 bg-[#FAF9FC]">
       <ScrollView contentContainerStyle={{ padding: 16, gap: 16 }}>
@@ -45,7 +47,7 @@ const HomePage = () => {
 
           <ReportCrimeBtn
             title="Report a Crime"
-            handlePress={() => console.log("Report a crime pressed")}
+            handlePress={() => router.push("/report/new")}
           />
         </View>
 

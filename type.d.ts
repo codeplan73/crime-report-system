@@ -16,6 +16,7 @@ export interface CustomButtonProps {
   leftIcon?: React.ReactNode;
   textStyle?: string;
   isLoading?: boolean;
+  className?: string;
 }
 
 export interface FormInputProps extends TextInputProps {

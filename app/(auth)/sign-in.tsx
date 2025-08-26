@@ -4,13 +4,7 @@ import LoadingScreen from "@/components/LoadingScreen";
 import { supabase } from "@/lib/supabase";
 import { Link, useRouter } from "expo-router";
 import React, { useState } from "react";
-import {
-  ActivityIndicator,
-  Alert,
-  Text,
-  TouchableOpacity,
-  View,
-} from "react-native";
+import { Alert, Text, TouchableOpacity, View } from "react-native";
 
 const SignIn = () => {
   const [form, setForm] = useState({ email: "", password: "" });
@@ -110,11 +104,11 @@ const SignIn = () => {
             onPress={submit}
             disabled={isLoading}
           >
-            {isLoading ? (
+            {/* {isLoading ? (
               <ActivityIndicator size="small" color="white" />
             ) : (
-              <Text className="text-white-100 font-bold text-lg">Sign In</Text>
-            )}
+            )} */}
+            <Text className="text-white-100 font-bold text-lg">Sign In</Text>
           </TouchableOpacity>
 
           {/* Sign Up Link */}

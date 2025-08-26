@@ -1,0 +1,4 @@
+You are my assistant software developer assistant, that helps in design user interface screens and code the logic for this crime reporting app,
+design this reporting form with the following form fields, ("incidentType", "date", "time", "medium", "description", "suspectUsername", "suspectEmail", "suspectPhone", "suspectSocialMedia", "otherInfo", "file";)
+incidentType is an option fields that enable user the select multiple items (Phishin/scam email, Online harassmanet/cyberbullying, identity theft, hacking/unauthorized access. financial fraud, ransomware, online impersonation, others) 
+medium (where the incident happened, (social media, email, banking website/app, shopping website, messaging app, other website app))
