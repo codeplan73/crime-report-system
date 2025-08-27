@@ -388,13 +388,15 @@ const ReportIncidentScreen = () => {
                 onPress={handleBack}
                 className="  rounded-2xl shadow"
               >
-                <Ionicons name="chevron-back-sharp" color="gray" size={32} />
+                {/* <Ionicons name="chevron-back-sharp" color="gray" size={32} /> */}
+                <Text className="text-white font-semibold">Prev</Text>
               </TouchableOpacity>
             )}
 
             {step < 4 ? (
               <TouchableOpacity onPress={handleNext} className=" ml-auto">
-                <Ionicons name="chevron-forward-sharp" color="gray" size={32} />
+                {/* <Ionicons name="chevron-forward-sharp" color="gray" size={32} /> */}
+                <Text className="text-white font-semibold">Next</Text>
               </TouchableOpacity>
             ) : (
               <TouchableOpacity

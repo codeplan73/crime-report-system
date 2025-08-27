@@ -16,6 +16,7 @@ import * as ImagePicker from "expo-image-picker";
 import FormInput from "@/components/FormInput";
 import TextWrapper from "@/components/TextWrapper";
 import { incidentTypes } from "@/constants/data";
+import { generateUnique7Digit } from "@/lib/uniqueNumbers";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import DatePicker from "react-native-date-picker";
 import DropDownPicker from "react-native-dropdown-picker";
@@ -28,8 +29,6 @@ const ReportIncidentScreen = () => {
   const [date, setDate] = useState(new Date());
   const [showDatePicker, setShowDatePicker] = useState(false);
   const [showTimePicker, setShowTimePicker] = useState(false);
-  const [image, setImage] = useState<string | null>(null);
-
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [dropdownValue, setDropdownValue] = useState(null);
   const [dropdownItems, setDropdownItems] = useState([
@@ -40,6 +39,9 @@ const ReportIncidentScreen = () => {
     { label: "Messaging App", value: "Messaging App" },
     { label: "Other Website/App", value: "Other Website/App" },
   ]);
+
+  // const [showPrompt, setShowPrompt] = useState(false);
+  // const [promptValue, setPromptValue] = useState("");
 
   const [form, setForm] = useState({
     incidentType: [] as string[],
@@ -80,7 +82,7 @@ const ReportIncidentScreen = () => {
       quality: 1,
     });
 
-    console.log(result);
+    // console.log(result);
 
     if (!result.canceled) {
       const uri = result.assets[0].uri;
@@ -95,6 +97,8 @@ const ReportIncidentScreen = () => {
     if (dropdownValue) {
       setForm((prev) => ({ ...prev, medium: [dropdownValue] }));
     }
+
+    const caseFile = generateUnique7Digit();
 
     if (
       form.incidentType.length === 0 ||
@@ -113,11 +117,20 @@ const ReportIncidentScreen = () => {
         "Validation Error",
         "Please fill all fields. If a field is not applicable, enter NIL."
       );
+
       return;
+    } else {
+      try {
+      } catch (error) {}
     }
-    console.log("✅ Final Submitted Data:", form);
-    Alert.alert("Success", "Form submitted successfully!");
-    router.push("/(user)");
+
+    // console.log("✅ Final Submitted Data:", form);
+    Alert.prompt("Question", "Are You Au");
+    Alert.alert(
+      `Success, \n Form submitted successfully! with Case File-number : ${caseFile}`
+    );
+    return;
+    // router.push("/(user)");
   };
 
   return (
@@ -366,7 +379,7 @@ const ReportIncidentScreen = () => {
           )}
 
           {/* Navigation Buttons */}
-          <View className="flex-row justify-between  p-4">
+          <View className="flex-row justify-between p-4">
             {step > 1 && (
               <TouchableOpacity onPress={handleBack} className="shadow">
                 <Text className="">

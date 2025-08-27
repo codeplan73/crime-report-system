@@ -12,7 +12,12 @@ import {
 } from "react-native";
 
 const SignIn = () => {
-  const [form, setForm] = useState({ email: "", password: "", fullname: "" });
+  const [form, setForm] = useState({
+    email: "",
+    password: "",
+    first_name: "",
+    last_name: "",
+  });
   const [errors, setErrors] = useState<{ [key: string]: string }>({});
   const [isLoading, setIsLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
@@ -20,7 +25,9 @@ const SignIn = () => {
   const validateFields = () => {
     const newErrors: { [key: string]: string } = {};
 
-    if (!form.fullname.trim()) newErrors.fullname = "Full name is required";
+    if (!form.first_name.trim())
+      newErrors.first_name = "First name is required";
+    if (!form.last_name.trim()) newErrors.last_name = "Last name is required";
     if (!form.email.trim()) newErrors.email = "Email is required";
     if (!form.password.trim()) newErrors.password = "Password is required";
 
@@ -50,12 +57,11 @@ const SignIn = () => {
         password: form.password,
         options: {
           data: {
-            fullName: form.fullname,
+            first_name: form.first_name,
+            last_name: form.last_name,
           },
         },
       });
-
-      console.log("Sign Up Data:", data);
 
       if (error) Alert.alert(error.message);
     } catch (err) {
@@ -85,12 +91,19 @@ const SignIn = () => {
         </Text>
 
         <View className="w-full flex gap-[16px]">
-          {/* Fullname */}
+          {/* First_name */}
           <FormInput
-            label="Full Name"
-            value={form.fullname}
-            onChangeText={(text) => handleChange("fullname", text)}
-            placeholder="Enter your fullname"
+            label="First Name"
+            value={form.first_name}
+            onChangeText={(text) => handleChange("first_name", text)}
+            placeholder="Enter your first name"
+            error={errors.fullname}
+          />
+          <FormInput
+            label="Last Name"
+            value={form.last_name}
+            onChangeText={(text) => handleChange("last_name", text)}
+            placeholder="Enter your last name"
             error={errors.fullname}
           />
           {/* Email */}

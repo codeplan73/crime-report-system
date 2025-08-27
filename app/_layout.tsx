@@ -3,6 +3,7 @@ import { Stack } from "expo-router";
 import { useFonts } from "expo-font";
 // import * as SplashScreen from "expo-splash-screen";
 import AuthProvider from "@/providers/AuthProvider";
+import QueryProvider from "@/providers/QueryProvider";
 import { useEffect } from "react";
 import "./global.css";
 
@@ -29,7 +30,9 @@ export default function RootLayout() {
 
   return (
     <AuthProvider>
-      <Stack screenOptions={{ headerShown: false }} />
+      <QueryProvider>
+        <Stack screenOptions={{ headerShown: false }} />
+      </QueryProvider>
     </AuthProvider>
   );
 }
