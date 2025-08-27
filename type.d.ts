@@ -31,3 +31,20 @@ export interface FormInputProps extends TextInputProps {
     onPress: () => void;
   };
 }
+
+export interface ReportProps {
+  userId: string;
+  incidentTypes: string[];
+  date: string;
+  time: string;
+  medium?: string[];
+  description: string;
+  suspect_username: string;
+  suspect_email: string;
+  suspect_phone: string;
+  suspect_socials: string;
+  suspect_others: string;
+  evidence_file: string;
+  case_number: number;
+  status?: string;
+}

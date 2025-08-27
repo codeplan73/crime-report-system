@@ -34,7 +34,8 @@ const Profile = () => {
             className="h-[90px] w-[90px] rounded-full"
           />
           <Text className="text-2xl font-semibold text-gray-900">
-            {session?.user?.user_metadata.fullName}
+            {session?.user?.user_metadata.first_name}
+            {session?.user?.user_metadata.last_name}
           </Text>
           <Text className="text-gray-600 mb-2">
             {session?.user?.user_metadata.email}

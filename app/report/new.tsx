@@ -13,10 +13,12 @@ import {
 
 import * as ImagePicker from "expo-image-picker";
 
+import { useInsertReport } from "@/app/api/reports";
 import FormInput from "@/components/FormInput";
 import TextWrapper from "@/components/TextWrapper";
 import { incidentTypes } from "@/constants/data";
 import { generateUnique7Digit } from "@/lib/uniqueNumbers";
+import { useAuth } from "@/providers/AuthProvider";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import DatePicker from "react-native-date-picker";
 import DropDownPicker from "react-native-dropdown-picker";
@@ -40,9 +42,6 @@ const ReportIncidentScreen = () => {
     { label: "Other Website/App", value: "Other Website/App" },
   ]);
 
-  // const [showPrompt, setShowPrompt] = useState(false);
-  // const [promptValue, setPromptValue] = useState("");
-
   const [form, setForm] = useState({
     incidentType: [] as string[],
     date: "",
@@ -57,7 +56,9 @@ const ReportIncidentScreen = () => {
     file: "",
   });
 
+  const { mutate: insertReport } = useInsertReport();
   const router = useRouter();
+  const { session } = useAuth();
 
   const toggleIncidentType = (type: string) => {
     setForm((prev) => ({
@@ -117,20 +118,36 @@ const ReportIncidentScreen = () => {
         "Validation Error",
         "Please fill all fields. If a field is not applicable, enter NIL."
       );
-
       return;
-    } else {
-      try {
-      } catch (error) {}
     }
 
-    // console.log("✅ Final Submitted Data:", form);
-    Alert.prompt("Question", "Are You Au");
-    Alert.alert(
-      `Success, \n Form submitted successfully! with Case File-number : ${caseFile}`
-    );
-    return;
-    // router.push("/(user)");
+    // ✅ Map form state to DB schema
+    const payload = {
+      incidentTypes: form.incidentType,
+      date: form.date,
+      time: form.time,
+      medium: form.medium,
+      description: form.description,
+      suspect_username: form.suspectUsername,
+      suspect_email: form.suspectEmail,
+      suspect_phone: form.suspectPhone,
+      suspect_socials: form.suspectSocialMedia,
+      suspect_others: form.otherInfo,
+      evidence_file: form.file,
+      case_number: caseFile,
+      status: "pending",
+      userId: session?.user.id ?? "",
+    };
+
+    insertReport(payload, {
+      onSuccess: () => {
+        Alert.alert(`Report submitted successfully!`);
+        router.push("/(user)");
+      },
+      onError: (err) => {
+        Alert.alert("Error", err.message);
+      },
+    });
   };
 
   return (
