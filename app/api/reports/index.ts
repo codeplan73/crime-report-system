@@ -1,5 +1,6 @@
 import { supabase } from "@/lib/supabase";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useAuth } from "@/providers/AuthProvider";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ReportProps } from "./../../../type.d";
 
 export const useInsertReport = () => {
@@ -9,20 +10,6 @@ export const useInsertReport = () => {
       const { error, data: newReport } = await supabase
         .from("reports")
         .insert({
-          //   incident_type: data.incidentTypes,
-          //   date: data.date,
-          //   time: data.time,
-          //   medium: data.medium,
-          //   description: data.description,
-          //   suspect_username: data.suspect_username,
-          //   suspect_email: data.suspect_email,
-          //   suspect_phone: data.suspect_phone,
-          //   suspect_socials: data.suspect_socials,
-          //   suspect_others: data.suspect_others,
-          //   evidence_file: data.evidence_file,
-          //   case_number: data.case_number,
-          //   status: data.status,
-          //   user_id: data.userId,
           incident_type: data.incidentTypes,
           date: data.date,
           time: data.time,
@@ -52,6 +39,26 @@ export const useInsertReport = () => {
     },
     onError(error) {
       console.log(error);
+    },
+  });
+};
+
+export const useReportList = () => {
+  const { session } = useAuth();
+  const userId = session?.user.id;
+  return useQuery({
+    queryKey: ["reports"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("reports")
+        .select("*")
+        .eq("user_id", userId);
+
+      if (error) {
+        throw new Error(error.message);
+      }
+
+      return data;
     },
   });
 };

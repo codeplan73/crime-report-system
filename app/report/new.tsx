@@ -135,7 +135,7 @@ const ReportIncidentScreen = () => {
       suspect_others: form.otherInfo,
       evidence_file: form.file,
       case_number: caseFile,
-      status: "pending",
+      status: "Pending",
       userId: session?.user.id ?? "",
     };
 
