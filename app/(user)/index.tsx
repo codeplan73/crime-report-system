@@ -46,7 +46,7 @@ const HomePage = () => {
         keyExtractor={(item) => item.case_number.toString()}
         renderItem={({ item }) => (
           <ReportItem
-            onPress={() => {}}
+            onPress={() => router.push(`/report/${item.id}`)}
             reportId={item.case_number}
             type={(item.incident_type ?? item.incidentTypes) as any}
             status={item.status}

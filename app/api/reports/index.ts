@@ -3,7 +3,7 @@ import { useAuth } from "@/providers/AuthProvider";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ReportProps } from "./../../../type.d";
 
-export const useInsertReport = () => {
+const useInsertReport = () => {
   const queryClient = useQueryClient();
   return useMutation({
     async mutationFn(data: ReportProps) {
@@ -63,6 +63,9 @@ export const useReportList = () => {
   });
 };
 
-// export default {
-//   useInsertReport,
-// };
+const useReportDetails = () => {};
+
+export default {
+  useInsertReport,
+  useReportList,
+};

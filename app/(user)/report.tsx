@@ -1,6 +1,7 @@
 import ReportItem from "@/components/home/ReportItem";
 import LoadingScreen from "@/components/LoadingScreen";
 import { ReportProps } from "@/type";
+import { useRouter } from "expo-router";
 import React, { useMemo, useState } from "react";
 import { FlatList, Text, View } from "react-native";
 import DropDownPicker from "react-native-dropdown-picker";
@@ -29,7 +30,8 @@ const Report = () => {
 
   const { data: reports, error, isLoading } = useReportList();
 
-  // Filter reports by dropdown selection (normalized)
+  const router = useRouter();
+
   const filteredReports = useMemo(() => {
     if (!reports) return [];
     if (dropdownValue === "all") return reports;
@@ -53,7 +55,6 @@ const Report = () => {
 
   return (
     <SafeAreaView className="flex-1 bg-[#FAF9FC]">
-      {/* Header with dropdown outside of FlatList */}
       <View className="px-5 mb-4" style={{ zIndex: 1000, elevation: 1000 }}>
         <Text className="text-2xl font-normal mb-2">My Reports</Text>
         <View
@@ -80,7 +81,7 @@ const Report = () => {
               zIndex: 1000,
               elevation: 1000,
             }}
-            // Additional props to ensure proper rendering
+            maxHeight={350}
             zIndex={1000}
             zIndexInverse={1000}
           />
@@ -93,7 +94,7 @@ const Report = () => {
         keyExtractor={(item) => item.case_number.toString()}
         renderItem={({ item }) => (
           <ReportItem
-            onPress={() => {}}
+            onPress={() => router.push(`/report/${item.id}`)}
             reportId={item.case_number}
             type={(item.incident_type ?? item.incidentTypes) as any}
             status={item.status}
@@ -102,7 +103,6 @@ const Report = () => {
           />
         )}
         contentContainerClassName="pb-28 px-5"
-        // Remove nestedScrollEnabled if not needed
         nestedScrollEnabled={false}
       />
     </SafeAreaView>
