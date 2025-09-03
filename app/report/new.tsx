@@ -13,10 +13,10 @@ import {
 
 import * as ImagePicker from "expo-image-picker";
 
-import { useInsertReport } from "@/app/api/reports";
 import FormInput from "@/components/FormInput";
 import TextWrapper from "@/components/TextWrapper";
 import { incidentTypes } from "@/constants/data";
+import { useInsertReport } from "@/hooks/reports/useReport";
 import { generateUnique7Digit } from "@/lib/uniqueNumbers";
 import { useAuth } from "@/providers/AuthProvider";
 import Ionicons from "@expo/vector-icons/Ionicons";

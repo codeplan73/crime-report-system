@@ -1,6 +1,6 @@
 import React from "react";
 import { View } from "react-native";
-import ReportItem from "./ReportItem";
+import ReportItem from "../ReportItem";
 
 const ReportList = () => {
   return (

@@ -25,7 +25,7 @@ const HelpPage = () => {
               onPress={() => {}}
               title="Call 112"
               textStyle="text-md font-semibold"
-              className="bg-red-800 text-white px-4 py-3 rounded-lg"
+              className="bg-red-800 py-3 px-6 rounded-lg"
             />
           </View>
 

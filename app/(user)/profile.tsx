@@ -1,5 +1,5 @@
 import Header from "@/components/home/Header";
-import ReportCrimeBtn from "@/components/home/ReportCrimeBtn";
+import ReportCrimeBtn from "@/components/ReportCrimeBtn";
 import { images } from "@/constants/image";
 import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/providers/AuthProvider";

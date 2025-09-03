@@ -1,9 +1,9 @@
 import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/providers/AuthProvider";
+import { ReportProps } from "@/type";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ReportProps } from "./../../../type.d";
 
-const useInsertReport = () => {
+export const useInsertReport = () => {
   const queryClient = useQueryClient();
   return useMutation({
     async mutationFn(data: ReportProps) {
@@ -63,9 +63,21 @@ export const useReportList = () => {
   });
 };
 
-const useReportDetails = () => {};
+export const useReportDetails = (id: number) => {
+  return useQuery({
+    queryKey: ["report", id],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("reports")
+        .select("*")
+        .eq("id", id)
+        .single();
 
-export default {
-  useInsertReport,
-  useReportList,
+      if (error) {
+        throw new Error(error.message);
+      }
+
+      return data;
+    },
+  });
 };

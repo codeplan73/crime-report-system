@@ -5,10 +5,10 @@ import { SafeAreaView } from "react-native-safe-area-context";
 
 import Header from "@/components/home/Header";
 import HelpInfo from "@/components/home/HelpInfo";
-import ReportCrimeBtn from "@/components/home/ReportCrimeBtn";
-import ReportItem from "@/components/home/ReportItem";
 import LoadingScreen from "@/components/LoadingScreen";
-import { useReportList } from "../api/reports";
+import ReportCrimeBtn from "@/components/ReportCrimeBtn";
+import ReportItem from "@/components/ReportItem";
+import { useReportList } from "@/hooks/reports/useReport";
 
 const HomePage = () => {
   const router = useRouter();

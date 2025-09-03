@@ -8,19 +8,24 @@ const Button = ({
   title = "Click Me",
   className,
   textStyle,
-  style,
   leftIcon,
   isLoading = false,
 }: CustomButtonProps) => {
   return (
-    <TouchableOpacity className={cn("custom-btn", style)} onPress={onPress}>
-      {leftIcon}
-
-      <View className={`flex-center flex-row ${className}`}>
+    <TouchableOpacity
+      className={cn("custom-btn items-center justify-center", className)}
+      onPress={onPress}
+    >
+      <View className="flex flex-row items-center justify-center">
         {isLoading ? (
           <ActivityIndicator size="small" color="white" />
         ) : (
-          <Text className={cn("text-white-100 paragraph-semibold", textStyle)}>
+          <Text
+            className={cn(
+              "text-white text-center text-base font-semibold",
+              textStyle
+            )}
+          >
             {title}
           </Text>
         )}
@@ -28,4 +33,5 @@ const Button = ({
     </TouchableOpacity>
   );
 };
+
 export default Button;

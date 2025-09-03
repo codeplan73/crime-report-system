@@ -1,6 +1,7 @@
 import React from "react";
 import type { GestureResponderEvent } from "react-native";
 import { Text, TouchableOpacity, View } from "react-native";
+import StatusBadge from "./StatusBadge";
 
 interface ReportItemProps {
   reportId: number | string;
@@ -12,22 +13,6 @@ interface ReportItemProps {
   className?: string;
 }
 
-const normalize = (s?: string) =>
-  (s ?? "")
-    .toString()
-    .trim()
-    .toLowerCase()
-    .replace(/[\s-]+/g, "_");
-
-const badgeMap: Record<string, { bg: string; text: string }> = {
-  pending: { bg: "bg-yellow-100", text: "text-yellow-800" },
-  action_required: { bg: "bg-red-100", text: "text-red-800" },
-  in_review: { bg: "bg-blue-100", text: "text-blue-800" },
-  in_progress: { bg: "bg-orange-100", text: "text-orange-800" },
-  resolved: { bg: "bg-green-100", text: "text-green-800" },
-  draft: { bg: "bg-gray-200", text: "text-gray-600" },
-};
-
 const ReportItem: React.FC<ReportItemProps> = ({
   reportId,
   type,
@@ -36,8 +21,6 @@ const ReportItem: React.FC<ReportItemProps> = ({
   onPress,
   className,
 }) => {
-  const key = normalize(status);
-  const styles = badgeMap[key] ?? { bg: "bg-gray-100", text: "text-gray-800" };
   const typeDisplay = Array.isArray(type)
     ? type.join(", ")
     : String(type ?? "N/A");
@@ -55,16 +38,8 @@ const ReportItem: React.FC<ReportItemProps> = ({
           <Text className="text-sm text-slate-600">Date: {date ?? "N/A"}</Text>
         </View>
 
-        {/* Status badge */}
-        <View className={`self-start rounded-full px-3 py-1 ${styles.bg}`}>
-          <Text className={`text-xs font-semibold ${styles.text}`}>
-            {status ?? "N/A"}
-          </Text>
-        </View>
+        <StatusBadge status={status} />
       </View>
-
-      {/* Description / extra space if you want */}
-      {/* <Text className="mt-3 text-slate-700">{shortDescription}</Text> */}
     </TouchableOpacity>
   );
 };
