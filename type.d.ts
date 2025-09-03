@@ -33,8 +33,9 @@ export interface FormInputProps extends TextInputProps {
 }
 
 export interface ReportProps {
+  id?: string | number;
   userId: string;
-  incidentTypes: string[];
+  incident_type: string[];
   date: string;
   time: string;
   medium?: string[];
@@ -47,4 +48,15 @@ export interface ReportProps {
   evidence_file: string;
   case_number: number;
   status?: string;
+}
+
+export interface ReportTimeline {
+  id: number;
+  report_id: number;
+  status: string;
+  created_at: string;
+}
+
+export interface ReportDetails extends ReportProps {
+  report_timeline: ReportTimeline[];
 }

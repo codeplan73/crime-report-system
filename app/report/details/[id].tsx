@@ -26,6 +26,15 @@ const ReportDetailsScreen = () => {
     );
   }
 
+  // ✅ Guard against undefined report
+  if (!report) {
+    return (
+      <View className="flex-1 items-center justify-center">
+        <Text>❌ Report not found</Text>
+      </View>
+    );
+  }
+
   return (
     <View className="flex-1 bg-[#FAF9FC]">
       <Stack.Screen

@@ -1,6 +1,6 @@
 import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/providers/AuthProvider";
-import { ReportProps } from "@/type";
+import { ReportDetails, ReportProps } from "@/type";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 export const useInsertReport = () => {
@@ -64,20 +64,18 @@ export const useReportList = () => {
 };
 
 export const useReportDetails = (id: number) => {
-  return useQuery({
+  return useQuery<ReportDetails>({
     queryKey: ["report", id],
     queryFn: async () => {
       const { data, error } = await supabase
         .from("reports")
-        .select("*")
+        .select("*, report_timeline(*)")
         .eq("id", id)
         .single();
 
-      if (error) {
-        throw new Error(error.message);
-      }
+      if (error || !data) throw new Error(error?.message || "Report not found");
 
-      return data;
+      return data as ReportDetails;
     },
   });
 };
