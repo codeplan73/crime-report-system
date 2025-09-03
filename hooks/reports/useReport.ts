@@ -10,7 +10,7 @@ export const useInsertReport = () => {
       const { error, data: newReport } = await supabase
         .from("reports")
         .insert({
-          incident_type: data.incidentTypes,
+          incident_type: data.incident_type,
           date: data.date,
           time: data.time,
           medium: data.medium,
