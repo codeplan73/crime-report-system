@@ -24,6 +24,7 @@ export const useInsertReport = () => {
           case_number: data.case_number,
           status: data.status,
           user_id: data.userId,
+          reporter_name: data.reporter_name,
         })
         .single();
 

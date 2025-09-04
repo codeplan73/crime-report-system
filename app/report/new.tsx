@@ -1,6 +1,7 @@
 import { useRouter } from "expo-router";
 import React, { useState } from "react";
 import {
+  ActivityIndicator,
   Alert,
   Image,
   KeyboardAvoidingView,
@@ -11,12 +12,14 @@ import {
   View,
 } from "react-native";
 
+import * as FileSystem from "expo-file-system";
 import * as ImagePicker from "expo-image-picker";
 
 import FormInput from "@/components/FormInput";
 import TextWrapper from "@/components/TextWrapper";
 import { incidentTypes } from "@/constants/data";
 import { useInsertReport } from "@/hooks/reports/useReport";
+import { supabase } from "@/lib/supabase";
 import { generateUnique7Digit } from "@/lib/uniqueNumbers";
 import { useAuth } from "@/providers/AuthProvider";
 import Ionicons from "@expo/vector-icons/Ionicons";
@@ -27,6 +30,8 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import FormHeader from "./_components/FormHeader";
 
 const ReportIncidentScreen = () => {
+  const [loading, setLoading] = useState(false);
+  const [image, setImage] = useState<string | null>(null);
   const [step, setStep] = useState(1);
   const [date, setDate] = useState(new Date());
   const [showDatePicker, setShowDatePicker] = useState(false);
@@ -43,7 +48,7 @@ const ReportIncidentScreen = () => {
   ]);
 
   const [form, setForm] = useState({
-    incidentType: [] as string[],
+    incident_type: [] as string[],
     date: "",
     time: "",
     medium: [] as string[],
@@ -58,14 +63,14 @@ const ReportIncidentScreen = () => {
 
   const { mutate: insertReport } = useInsertReport();
   const router = useRouter();
-  const { session } = useAuth();
+  const { session, profile } = useAuth();
 
   const toggleIncidentType = (type: string) => {
     setForm((prev) => ({
       ...prev,
-      incidentType: prev.incidentType.includes(type)
-        ? prev.incidentType.filter((t) => t !== type)
-        : [...prev.incidentType, type],
+      incident_type: prev.incident_type.includes(type)
+        ? prev.incident_type.filter((t) => t !== type)
+        : [...prev.incident_type, type],
     }));
   };
 
@@ -73,11 +78,14 @@ const ReportIncidentScreen = () => {
     setForm((prev) => ({ ...prev, [field]: value }));
   };
 
+  const handleNext = () => setStep((prev) => prev + 1);
+  const handleBack = () => setStep((prev) => prev - 1);
+
   // image upload
   const pickImage = async () => {
     // No permissions request is necessary for launching the image library
     let result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ImagePicker.MediaTypeOptions.Images,
+      mediaTypes: ["images", "videos"],
       allowsEditing: true,
       aspect: [4, 3],
       quality: 1,
@@ -91,10 +99,34 @@ const ReportIncidentScreen = () => {
     }
   };
 
-  const handleNext = () => setStep((prev) => prev + 1);
-  const handleBack = () => setStep((prev) => prev - 1);
+  async function uploadImage(fileUri: string) {
+    const fileExt = fileUri.split(".").pop();
+    const fileName = `${Date.now()}.${fileExt}`;
+    const filePath = `${fileName}`;
 
-  const handleSubmit = () => {
+    const fileBase64 = await FileSystem.readAsStringAsync(fileUri, {
+      encoding: FileSystem.EncodingType.Base64,
+    });
+
+    const fileBuffer = Uint8Array.from(atob(fileBase64), (c) =>
+      c.charCodeAt(0)
+    );
+
+    const { data, error } = await supabase.storage
+      .from("report_image")
+      .upload(filePath, fileBuffer, {
+        contentType: "image/jpeg",
+      });
+
+    if (error) {
+      console.error("Upload error:", error);
+      return null;
+    }
+
+    return data.path;
+  }
+
+  const handleSubmit = async () => {
     if (dropdownValue) {
       setForm((prev) => ({ ...prev, medium: [dropdownValue] }));
     }
@@ -102,7 +134,7 @@ const ReportIncidentScreen = () => {
     const caseFile = generateUnique7Digit();
 
     if (
-      form.incidentType.length === 0 ||
+      form.incident_type.length === 0 ||
       !form.date ||
       !form.time ||
       form.medium.length === 0 ||
@@ -121,33 +153,57 @@ const ReportIncidentScreen = () => {
       return;
     }
 
-    // ✅ Map form state to DB schema
-    const payload = {
-      incidentTypes: form.incidentType,
-      date: form.date,
-      time: form.time,
-      medium: form.medium,
-      description: form.description,
-      suspect_username: form.suspectUsername,
-      suspect_email: form.suspectEmail,
-      suspect_phone: form.suspectPhone,
-      suspect_socials: form.suspectSocialMedia,
-      suspect_others: form.otherInfo,
-      evidence_file: form.file,
-      case_number: caseFile,
-      status: "Pending",
-      userId: session?.user.id ?? "",
-    };
+    try {
+      setLoading(true);
+      // ⬇️ Upload image first
+      const imagePath = await uploadImage(form.file);
 
-    insertReport(payload, {
-      onSuccess: () => {
-        Alert.alert(`Report submitted successfully!`);
-        router.push("/(user)");
-      },
-      onError: (err) => {
-        Alert.alert("Error", err.message);
-      },
-    });
+      if (!imagePath) {
+        Alert.alert("Upload Error", "Failed to upload evidence image.");
+        return;
+      }
+
+      // ⬇️ Get public URL from Supabase
+      const { data: publicUrlData } = supabase.storage
+        .from("report_image")
+        .getPublicUrl(imagePath);
+
+      const publicUrl = publicUrlData?.publicUrl ?? "";
+
+      // ✅ Map form state to DB schema
+      const payload = {
+        incident_type: form.incident_type,
+        date: form.date,
+        time: form.time,
+        medium: form.medium,
+        description: form.description,
+        suspect_username: form.suspectUsername,
+        suspect_email: form.suspectEmail,
+        suspect_phone: form.suspectPhone,
+        suspect_socials: form.suspectSocialMedia,
+        suspect_others: form.otherInfo,
+        evidence_file: publicUrl,
+        case_number: caseFile,
+        status: "Pending",
+        userId: session?.user.id ?? "",
+        reporter_name: `${profile.first_name} ${profile.last_name}`,
+      };
+
+      insertReport(payload, {
+        onSuccess: () => {
+          Alert.alert(`Report submitted successfully!`);
+          router.push("/(user)");
+        },
+        onError: (err) => {
+          Alert.alert("Error", err.message);
+        },
+      });
+    } catch (error) {
+      setLoading(false);
+      console.log(error);
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -174,14 +230,14 @@ const ReportIncidentScreen = () => {
                     key={type}
                     onPress={() => toggleIncidentType(type)}
                     className={`px-3 py-2 mb-2 rounded-xl border w-[48%] ${
-                      form.incidentType.includes(type)
+                      form.incident_type.includes(type)
                         ? "bg-slate-800 border-slate-800"
                         : "bg-white border-gray-300"
                     }`}
                   >
                     <Text
                       className={`text-sm text-center ${
-                        form.incidentType.includes(type)
+                        form.incident_type.includes(type)
                           ? "text-white"
                           : "text-slate-600"
                       }`}
@@ -374,7 +430,7 @@ const ReportIncidentScreen = () => {
               <View className="bg-white rounded-2xl p-4">
                 <TextWrapper
                   label="Incident Type"
-                  value={form.incidentType.join(",")}
+                  value={form.incident_type.join(",")}
                 />
                 <TextWrapper
                   label="Date & Time:"
@@ -407,20 +463,21 @@ const ReportIncidentScreen = () => {
 
             {step < 4 ? (
               <TouchableOpacity onPress={handleNext} className="shadow">
-                <Text>
-                  <Ionicons
-                    name="chevron-forward-sharp"
-                    color="gray"
-                    size={32}
-                  />
-                </Text>
+                <Ionicons name="chevron-forward-sharp" color="gray" size={32} />
               </TouchableOpacity>
             ) : (
               <TouchableOpacity
+                disabled={loading}
                 onPress={handleSubmit}
-                className="border border-slate-600 px-6 py-3 rounded-2xl ml-auto shadow flex-row"
+                className={`px-6 py-3 rounded-2xl ml-auto shadow flex-row items-center justify-center ${
+                  loading ? "bg-slate-400" : "bg-slate-800"
+                }`}
               >
-                <Text className=" text-slate-600 font-semibold">Submit </Text>
+                {loading ? (
+                  <ActivityIndicator size="small" color="#fff" />
+                ) : (
+                  <Text className="text-white font-semibold">Submit</Text>
+                )}
               </TouchableOpacity>
             )}
           </View>

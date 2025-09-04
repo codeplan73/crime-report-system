@@ -1,11 +1,20 @@
 import LoadingScreen from "@/components/LoadingScreen";
 import StatusBadge from "@/components/StatusBadge";
+import { images } from "@/constants/image";
 import { useReportDetails } from "@/hooks/reports/useReport";
 import { formatArrayValue } from "@/util/formattedArrayValues";
 import { Ionicons } from "@expo/vector-icons";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import React from "react";
-import { ScrollView, Text, TouchableOpacity, View } from "react-native";
+import {
+  Image,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from "react-native";
+import TextWrapper from "../_components/TextWrapper";
 
 const ReportDetailsScreen = () => {
   const { id } = useLocalSearchParams() as { id: string };
@@ -53,7 +62,7 @@ const ReportDetailsScreen = () => {
       />
 
       <View className="px-6 py-4 gap-6 justify-between flex-1 mb-10">
-        <ScrollView className="gap-8">
+        <ScrollView className="gap-8" showsVerticalScrollIndicator={false}>
           <View className="gap-6">
             <View className="flex-row justify-between">
               <TextWrapper
@@ -80,6 +89,31 @@ const ReportDetailsScreen = () => {
                 value={report.suspect_socials}
               />
             </View>
+
+            <View>
+              <Text className="text-lg font-semibold">Evidence</Text>
+              {report.evidence_file ? (
+                <Image
+                  source={{ uri: report.evidence_file }}
+                  style={{
+                    width: "100%",
+                    height: 400, // fixed numeric height
+                    borderRadius: 16,
+                  }}
+                  resizeMode="cover" // makes it behave like object-cover
+                />
+              ) : (
+                <Image
+                  source={images.defaultCaseFile} // fallback
+                  style={{
+                    width: "100%",
+                    height: 200,
+                    borderRadius: 16,
+                  }}
+                  resizeMode="contain"
+                />
+              )}
+            </View>
           </View>
         </ScrollView>
       </View>
@@ -87,13 +121,12 @@ const ReportDetailsScreen = () => {
   );
 };
 
-export default ReportDetailsScreen;
+const styles = StyleSheet.create({
+  image: {
+    width: "100%",
+    height: "auto",
+    borderRadius: 16,
+  },
+});
 
-const TextWrapper = ({ label, value }: { label: string; value: string }) => {
-  return (
-    <View className="gap1">
-      <Text className="text-xl font-semibold text-slate-800">{label}</Text>
-      <Text className="text-lg text-slate-700 mt-1">{value}</Text>
-    </View>
-  );
-};
+export default ReportDetailsScreen;

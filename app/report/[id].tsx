@@ -7,7 +7,8 @@ import { formatArrayValue } from "@/util/formattedArrayValues";
 import { Ionicons } from "@expo/vector-icons";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import React from "react";
-import { ScrollView, Text, TouchableOpacity, View } from "react-native";
+import { Image, ScrollView, Text, TouchableOpacity, View } from "react-native";
+import TextWrapper from "./_components/TextWrapper";
 
 const ReportScreen = () => {
   const { id } = useLocalSearchParams() as { id: string };
@@ -53,7 +54,7 @@ const ReportScreen = () => {
       />
 
       <View className="px-6 py-4 gap-6 justify-between flex-1 mb-10">
-        <ScrollView className="gap-8">
+        <ScrollView className="gap-8" showsVerticalScrollIndicator={false}>
           <View className="gap-6">
             {/* Report details */}
             <View className="flex-row justify-between">
@@ -76,6 +77,16 @@ const ReportScreen = () => {
               <TextWrapper label="Description" value={report.description} />
               <TextWrapper label="Suspect" value={report.suspect_username} />
             </View>
+
+            <Image
+              source={{ uri: report.evidence_file }}
+              style={{
+                width: "100%",
+                height: 200, // fixed numeric height
+                borderRadius: 16,
+              }}
+              resizeMode="cover" // makes it behave like object-cover
+            />
 
             {/* Timeline section */}
             <View className="mt-6">
@@ -105,12 +116,3 @@ const ReportScreen = () => {
 };
 
 export default ReportScreen;
-
-const TextWrapper = ({ label, value }: { label: string; value: string }) => {
-  return (
-    <View className="gap-1">
-      <Text className="text-xl font-semibold text-slate-800">{label}</Text>
-      <Text className="text-md text-slate-700 mt-1">{value}</Text>
-    </View>
-  );
-};

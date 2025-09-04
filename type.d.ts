@@ -48,6 +48,7 @@ export interface ReportProps {
   evidence_file: string;
   case_number: number;
   status?: string;
+  reporter_name: string;
 }
 
 export interface ReportTimeline {
