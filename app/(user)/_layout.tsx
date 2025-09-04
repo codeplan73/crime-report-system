@@ -1,7 +1,15 @@
+import { useAuth } from "@/providers/AuthProvider";
 import FontAwesome from "@expo/vector-icons/FontAwesome";
-import { Tabs } from "expo-router";
+import { Redirect, Tabs } from "expo-router";
 
 export default function TabLayout() {
+  const { session, isAdmin } = useAuth();
+
+  // 🚨 redirect admins away from (user)
+  if (session && isAdmin) {
+    return <Redirect href={"/(admin)"} />;
+  }
+
   return (
     <Tabs
       screenOptions={{

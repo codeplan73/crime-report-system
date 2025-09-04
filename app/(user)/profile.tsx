@@ -11,7 +11,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 
 const Profile = () => {
   const router = useRouter();
-  const { session } = useAuth();
+  const { profile } = useAuth();
 
   const handleLogout = async () => {
     try {
@@ -34,12 +34,10 @@ const Profile = () => {
             className="h-[90px] w-[90px] rounded-full"
           />
           <Text className="text-2xl font-semibold text-gray-900">
-            {session?.user?.user_metadata.first_name}
-            {session?.user?.user_metadata.last_name}
+            {profile?.first_name}
+            {profile?.last_name}
           </Text>
-          <Text className="text-gray-600 mb-2">
-            {session?.user?.user_metadata.email}
-          </Text>
+          <Text className="text-gray-600 mb-2">{profile?.email}</Text>
           <ReportCrimeBtn title="Log Out" handlePress={handleLogout} />
         </View>
 

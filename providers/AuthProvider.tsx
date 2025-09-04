@@ -19,6 +19,7 @@ const AuthContext = createContext<AuthData>({
   session: null,
   loading: true,
   profile: null,
+  isAdmin: false,
 });
 
 type AuthProviderProps = {
@@ -28,6 +29,7 @@ type AuthProviderProps = {
 export default function AuthProvider({ children }: AuthProviderProps) {
   const [session, setSession] = useState<null | Session>(null);
   const [profile, setProfile] = useState(null);
+  const [isAdmin, setIsAdmin] = useState(false);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -43,7 +45,11 @@ export default function AuthProvider({ children }: AuthProviderProps) {
           .select("*")
           .eq("id", session.user.id)
           .single();
+
         setProfile(data || null);
+        if (data.user_role === "admin") {
+          setIsAdmin(true);
+        }
       }
 
       setLoading(false);
@@ -62,6 +68,7 @@ export default function AuthProvider({ children }: AuthProviderProps) {
         session,
         loading,
         profile,
+        isAdmin,
       }}
     >
       {children}

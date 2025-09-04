@@ -43,7 +43,7 @@ export const useInsertReport = () => {
   });
 };
 
-export const useReportList = () => {
+export const useGetUserReports = () => {
   const { session } = useAuth();
   const userId = session?.user.id;
   return useQuery({
@@ -53,6 +53,20 @@ export const useReportList = () => {
         .from("reports")
         .select("*")
         .eq("user_id", userId);
+
+      if (error) {
+        throw new Error(error.message);
+      }
+
+      return data;
+    },
+  });
+};
+export const useGetReports = () => {
+  return useQuery({
+    queryKey: ["reports"],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("reports").select("*");
 
       if (error) {
         throw new Error(error.message);

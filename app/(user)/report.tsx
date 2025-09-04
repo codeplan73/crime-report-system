@@ -1,6 +1,6 @@
 import LoadingScreen from "@/components/LoadingScreen";
 import ReportItem from "@/components/ReportItem";
-import { useReportList } from "@/hooks/reports/useReport";
+import { useGetUserReports } from "@/hooks/reports/useReport";
 import { ReportProps } from "@/type";
 import { FontAwesome } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
@@ -29,7 +29,7 @@ const Report = () => {
     { label: "Draft", value: "draft" },
   ]);
 
-  const { data: reports, error, isLoading } = useReportList();
+  const { data: reports, error, isLoading } = useGetUserReports();
 
   const router = useRouter();
 

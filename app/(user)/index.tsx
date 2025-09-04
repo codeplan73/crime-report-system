@@ -8,11 +8,11 @@ import HelpInfo from "@/components/home/HelpInfo";
 import LoadingScreen from "@/components/LoadingScreen";
 import ReportCrimeBtn from "@/components/ReportCrimeBtn";
 import ReportItem from "@/components/ReportItem";
-import { useReportList } from "@/hooks/reports/useReport";
+import { useGetUserReports } from "@/hooks/reports/useReport";
 
 const HomePage = () => {
   const router = useRouter();
-  const { data: reports, error, isLoading } = useReportList();
+  const { data: reports, error, isLoading } = useGetUserReports();
 
   const totalReports = reports?.length;
   const pendingReports = reports?.filter(

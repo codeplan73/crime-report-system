@@ -4,14 +4,18 @@ import { Redirect, Slot } from "expo-router";
 import { KeyboardAvoidingView, Platform, ScrollView, View } from "react-native";
 
 export default function AuthLayout() {
-  const { session, loading } = useAuth();
+  const { session, loading, profile, isAdmin } = useAuth();
 
   if (loading) {
     return <LoadingScreen />;
   }
 
+  if (session && !profile) {
+    return <LoadingScreen />;
+  }
+
   if (session) {
-    return <Redirect href={"/(user)"} />;
+    return <Redirect href={isAdmin ? "/(admin)" : "/(user)"} />;
   }
 
   return (
