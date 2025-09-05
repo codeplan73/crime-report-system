@@ -88,7 +88,7 @@ const Report = () => {
           <ReportItem
             onPress={() => router.push(`/report/admin-report/${item.id}`)}
             reportId={item.case_number}
-            type={(item.incident_type ?? item.incidentTypes) as any}
+            type={item.incident_type}
             status={item.status}
             date={item.date}
             className="bg-slate-100 shadow-sm"

@@ -6,7 +6,7 @@ import TextWrapper from "./TextWrapper";
 
 const ReportDetails = ({ report }: { report: ReportProps }) => {
   return (
-    <ScrollView className="pt-6 px-4 mb-10">
+    <ScrollView className="pt-6 px-4 mb-10 bg-white-100">
       <View className="gap-4">
         <View className="gap-5">
           <TextWrapper

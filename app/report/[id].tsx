@@ -3,7 +3,6 @@ import LoadingScreen from "@/components/LoadingScreen";
 import StatusBadge from "@/components/StatusBadge";
 import TimelineItem from "@/components/Timeline";
 import { useReportDetails } from "@/hooks/reports/useReport";
-import { formatArrayValue } from "@/util/formattedArrayValues";
 import { Ionicons } from "@expo/vector-icons";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import React from "react";
@@ -58,10 +57,7 @@ const ReportScreen = () => {
           <View className="gap-6">
             {/* Report details */}
             <View className="flex-row justify-between">
-              <TextWrapper
-                label="Incident Type"
-                value={formatArrayValue(report.incident_type)}
-              />
+              <TextWrapper label="Incident Type" value={report.incident_type} />
               <StatusBadge status={report.status} />
             </View>
 
@@ -70,10 +66,7 @@ const ReportScreen = () => {
                 label="Date & Time of Incident"
                 value={`${report.date} ${report.time}`}
               />
-              <TextWrapper
-                label="Platform(s) involved"
-                value={formatArrayValue(report.medium)}
-              />
+              <TextWrapper label="Platform(s) involved" value={report.medium} />
               <TextWrapper label="Description" value={report.description} />
               <TextWrapper label="Suspect" value={report.suspect_username} />
             </View>

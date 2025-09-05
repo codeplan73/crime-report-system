@@ -5,7 +5,7 @@ import StatusBadge from "./StatusBadge";
 
 interface ReportItemProps {
   reportId: number | string;
-  type?: string | string[];
+  type?: string;
   status?: string;
   date?: string;
   onPress?: (e: GestureResponderEvent) => void;
@@ -21,10 +21,6 @@ const ReportItem: React.FC<ReportItemProps> = ({
   onPress,
   className,
 }) => {
-  const typeDisplay = Array.isArray(type)
-    ? type.join(", ")
-    : String(type ?? "N/A");
-
   return (
     <TouchableOpacity
       onPress={onPress}
@@ -34,7 +30,7 @@ const ReportItem: React.FC<ReportItemProps> = ({
       <View className="flex-row justify-between items-start">
         <View style={{ flex: 1 }}>
           <Text className="font-bold text-lg">Case #{reportId}</Text>
-          <Text className="text-sm text-slate-600">Type: {typeDisplay}</Text>
+          <Text className="text-sm text-slate-600">Type: {type}</Text>
           <Text className="text-sm text-slate-600">Date: {date ?? "N/A"}</Text>
         </View>
 

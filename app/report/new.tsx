@@ -17,41 +17,30 @@ import * as ImagePicker from "expo-image-picker";
 
 import FormInput from "@/components/FormInput";
 import TextWrapper from "@/components/TextWrapper";
-import { incidentTypes } from "@/constants/data";
+import { incidentTypes, platform } from "@/constants/data";
 import { useInsertReport } from "@/hooks/reports/useReport";
 import { supabase } from "@/lib/supabase";
 import { generateUnique7Digit } from "@/lib/uniqueNumbers";
 import { useAuth } from "@/providers/AuthProvider";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import DatePicker from "react-native-date-picker";
-import DropDownPicker from "react-native-dropdown-picker";
 import { KeyboardAwareScrollView } from "react-native-keyboard-aware-scroll-view";
 import { SafeAreaView } from "react-native-safe-area-context";
 import FormHeader from "./_components/FormHeader";
 
 const ReportIncidentScreen = () => {
   const [loading, setLoading] = useState(false);
-  const [image, setImage] = useState<string | null>(null);
   const [step, setStep] = useState(1);
   const [date, setDate] = useState(new Date());
   const [showDatePicker, setShowDatePicker] = useState(false);
   const [showTimePicker, setShowTimePicker] = useState(false);
-  const [dropdownOpen, setDropdownOpen] = useState(false);
   const [dropdownValue, setDropdownValue] = useState(null);
-  const [dropdownItems, setDropdownItems] = useState([
-    { label: "Social Media", value: "Social Media" },
-    { label: "Email", value: "Email" },
-    { label: "Banking Website/App", value: "Banking Website/App" },
-    { label: "Shopping Website", value: "Shopping Website" },
-    { label: "Messaging App", value: "Messaging App" },
-    { label: "Other Website/App", value: "Other Website/App" },
-  ]);
 
   const [form, setForm] = useState({
-    incident_type: [] as string[],
+    incident_type: "",
     date: "",
     time: "",
-    medium: [] as string[],
+    medium: "",
     description: "",
     suspectUsername: "",
     suspectEmail: "",
@@ -68,9 +57,14 @@ const ReportIncidentScreen = () => {
   const toggleIncidentType = (type: string) => {
     setForm((prev) => ({
       ...prev,
-      incident_type: prev.incident_type.includes(type)
-        ? prev.incident_type.filter((t) => t !== type)
-        : [...prev.incident_type, type],
+      incident_type: prev.incident_type === type ? "" : type,
+    }));
+  };
+
+  const togggleMedium = (type: string) => {
+    setForm((prev) => ({
+      ...prev,
+      medium: prev.medium === type ? "" : type,
     }));
   };
 
@@ -127,17 +121,14 @@ const ReportIncidentScreen = () => {
   }
 
   const handleSubmit = async () => {
-    if (dropdownValue) {
-      setForm((prev) => ({ ...prev, medium: [dropdownValue] }));
-    }
-
     const caseFile = generateUnique7Digit();
+    console.log(form);
 
     if (
-      form.incident_type.length === 0 ||
+      !form.incident_type ||
       !form.date ||
       !form.time ||
-      form.medium.length === 0 ||
+      !form.medium ||
       !form.description ||
       !form.suspectUsername ||
       !form.suspectEmail ||
@@ -230,14 +221,14 @@ const ReportIncidentScreen = () => {
                     key={type}
                     onPress={() => toggleIncidentType(type)}
                     className={`px-3 py-2 mb-2 rounded-xl border w-[48%] ${
-                      form.incident_type.includes(type)
+                      form.incident_type === type
                         ? "bg-slate-800 border-slate-800"
                         : "bg-white border-gray-300"
                     }`}
                   >
                     <Text
                       className={`text-sm text-center ${
-                        form.incident_type.includes(type)
+                        form.incident_type === type
                           ? "text-white"
                           : "text-slate-600"
                       }`}
@@ -330,22 +321,27 @@ const ReportIncidentScreen = () => {
                 Where did the incident happen?
               </Text>
 
-              {/* Dropdown Example */}
-              <DropDownPicker
-                open={dropdownOpen}
-                value={dropdownValue}
-                items={dropdownItems}
-                setOpen={setDropdownOpen}
-                setValue={setDropdownValue}
-                setItems={setDropdownItems}
-                placeholder="Select related platform"
-                listMode="SCROLLVIEW"
-                style={{
-                  borderRadius: 16,
-                  borderColor: "#D1D5DB",
-                  marginBottom: 16,
-                }}
-              />
+              <View className="flex-row flex-wrap justify-between gap-1 mb-4">
+                {platform.map((type) => (
+                  <TouchableOpacity
+                    key={type}
+                    onPress={() => togggleMedium(type)}
+                    className={`px-3 py-2 mb-2 rounded-xl border w-[48%] ${
+                      form.medium === type
+                        ? "bg-slate-800 border-slate-800"
+                        : "bg-white border-gray-300"
+                    }`}
+                  >
+                    <Text
+                      className={`text-sm text-center ${
+                        form.medium === type ? "text-white" : "text-slate-600"
+                      }`}
+                    >
+                      {type}
+                    </Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
 
               {/* Description */}
               <FormInput
@@ -428,10 +424,7 @@ const ReportIncidentScreen = () => {
                 Review and Submit
               </Text>
               <View className="bg-white rounded-2xl p-4">
-                <TextWrapper
-                  label="Incident Type"
-                  value={form.incident_type.join(",")}
-                />
+                <TextWrapper label="Incident Type" value={form.incident_type} />
                 <TextWrapper
                   label="Date & Time:"
                   value={`${form.date} & ${form.time}`}
@@ -488,3 +481,5 @@ const ReportIncidentScreen = () => {
 };
 
 export default ReportIncidentScreen;
+
+// I was bulied by this very user intimitaded me with his assets, kept following me online and saying insultive words to get on me, and calling me all sort of names that shouldn't be used to address anyone on the earth

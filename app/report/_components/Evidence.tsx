@@ -5,7 +5,7 @@ import { Image, ScrollView, View } from "react-native";
 
 const Evidence = ({ report }: { report: ReportProps }) => {
   return (
-    <ScrollView className="pt-6 px-4 mb-10">
+    <ScrollView className="pt-6 px-4 mb-10 bg-white">
       <View className=" items-center justify-center gap-6">
         {/* <Text>🖼 Evidence for report #{report.case_number}</Text> */}
 

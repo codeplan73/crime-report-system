@@ -53,12 +53,12 @@ const HomePage = () => {
             <Header title="Dashboard Admin" action={true} />
 
             {/* SUMMARY BOXES */}
-            <View className="bg-white rounded-2xl py-6 items-center">
-              <Text className="text-3xl font-bold text-gray-900">
+            <View className="bg-white rounded-2xl p-4 items-center">
+              {/* <Text className="text-3xl font-bold text-gray-900">
                 {totalReports !== 0 ? "Welcome Back" : "Welcome"}
-              </Text>
+              </Text> */}
 
-              <View className="flex-row flex-wrap justify-between w-full mt-6">
+              <View className="flex-row flex-wrap justify-between w-full mt-2">
                 {[
                   { value: totalReports, label: "Total Numbers" },
                   { value: pendingReportsList.length, label: "Pending Cases" },

@@ -55,78 +55,6 @@ const Report = () => {
   }
 
   return (
-    // <SafeAreaView className="flex-1 bg-[#FAF9FC] relative">
-    //   <View className="px-5 mb-4" style={{ zIndex: 1000, elevation: 1000 }}>
-    //     <Text className="text-2xl font-normal mb-2">My Reports</Text>
-    //     <View
-    //       className="flex flex-row items-end justify-end"
-    //       style={{ zIndex: 1000, elevation: 1000 }}
-    //     >
-    //       <DropDownPicker
-    //         open={dropdownOpen}
-    //         value={dropdownValue}
-    //         items={dropdownItems}
-    //         setOpen={setDropdownOpen}
-    //         setValue={setDropdownValue}
-    //         setItems={setDropdownItems}
-    //         listMode="SCROLLVIEW"
-    //         style={{
-    //           borderColor: "#D1D5DB",
-    //           width: 200,
-    //           alignSelf: "flex-end",
-    //         }}
-    //         dropDownContainerStyle={{
-    //           borderColor: "#D1D5DB",
-    //           width: 200,
-    //           alignSelf: "flex-end",
-    //           zIndex: 1000,
-    //           elevation: 1000,
-    //         }}
-    //         maxHeight={350}
-    //         zIndex={1000}
-    //         zIndexInverse={1000}
-    //       />
-    //     </View>
-    //   </View>
-
-    //   {/* <TouchableOpacity
-    //     onPress={() => {}}
-    //     className="bg-slate-950 w-16 h-16 rounded-full items-center justify-center shadow-md absolute bottom-32 right-4"
-    //     style={{ elevation: 5 }}
-    //   >
-    //     <FontAwesome name="plus" size={32} color="#fff" />
-    //   </TouchableOpacity> */}
-
-    //   <Pressable
-    //     onPress={() => console.log("Start chat")}
-    //     className="bg-slate-950 w-16 h-16 rounded-full items-center justify-center shadow-md absolute bottom-32 right-4"
-    //     style={({ pressed }) => [
-    //       { elevation: 5 },
-    //       pressed && { opacity: 0.7, transform: [{ scale: 0.95 }] }, // visual feedback
-    //     ]}
-    //   >
-    //     <FontAwesome name="plus" size={32} color="#fff" />
-    //   </Pressable>
-
-    //   {/* FlatList with reports */}
-    //   <FlatList
-    //     data={filteredReports}
-    //     keyExtractor={(item) => item.case_number.toString()}
-    //     renderItem={({ item }) => (
-    //       <ReportItem
-    //         onPress={() => router.push(`/report/${item.id}`)}
-    //         reportId={item.case_number}
-    //         type={(item.incident_type ?? item.incidentTypes) as any}
-    //         status={item.status}
-    //         date={item.date}
-    //         className="bg-slate-100 shadow-sm"
-    //       />
-    //     )}
-    //     contentContainerClassName="pb-28 px-5"
-    //     nestedScrollEnabled={false}
-    //   />
-    // </SafeAreaView>
-
     <SafeAreaView className="flex-1 bg-[#FAF9FC]">
       {/* Header */}
       <View className="px-5 mb-4" style={{ zIndex: 1000, elevation: 1000 }}>
@@ -160,7 +88,7 @@ const Report = () => {
           <ReportItem
             onPress={() => router.push(`/report/${item.id}`)}
             reportId={item.case_number}
-            type={(item.incident_type ?? item.incidentTypes) as any}
+            type={item.incident_type}
             status={item.status}
             date={item.date}
             className="bg-slate-100 shadow-sm"

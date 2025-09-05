@@ -1,7 +1,6 @@
 import LoadingScreen from "@/components/LoadingScreen";
 import StatusBadge from "@/components/StatusBadge";
 import { useReportDetails } from "@/hooks/reports/useReport";
-import { formatArrayValue } from "@/util/formattedArrayValues";
 import { Ionicons } from "@expo/vector-icons";
 import { createMaterialTopTabNavigator } from "@react-navigation/material-top-tabs";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
@@ -43,10 +42,7 @@ const ReportScreen = () => {
 
       <View className="px-4 py-6 gap-4">
         <View className="flex-row justify-between">
-          <TextWrapper
-            label="Incident Type"
-            value={formatArrayValue(report.incident_type)}
-          />
+          <TextWrapper label="Incident Type" value={report.incident_type} />
           <StatusBadge status={report.status} />
         </View>
         <View className="flex-row justify-between">
@@ -72,7 +68,9 @@ const ReportScreen = () => {
         <Tab.Screen name="Evidence">
           {() => <Evidence report={report} />}
         </Tab.Screen>
-        <Tab.Screen name="AI-Summary" component={AISummary} />
+        <Tab.Screen name="AI-Summary">
+          {() => <AISummary report={report} />}
+        </Tab.Screen>
       </Tab.Navigator>
     </View>
   );
