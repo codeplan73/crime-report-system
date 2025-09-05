@@ -33,7 +33,7 @@ export interface FormInputProps extends TextInputProps {
 }
 
 export interface ReportProps {
-  id?: string | number;
+  id?: number;
   userId: string;
   incident_type: string;
   date: string;

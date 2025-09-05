@@ -18,8 +18,6 @@ const AISummary = ({ report }: { report: ReportProps }) => {
   const [summary, setSummary] = useState("");
   const [loading, setLoading] = useState(false);
 
-  console.log(report?.evidence_file);
-
   async function generateSummary() {
     setLoading(true);
 
@@ -41,7 +39,7 @@ const AISummary = ({ report }: { report: ReportProps }) => {
 
       // Call OpenAI
       const response = await openai.chat.completions.create({
-        model: "gpt-3.5-", // you can use gpt-3.5-turbo for cheaper cost
+        model: "chatgpt-4o-latest", // you can use gpt-3.5-turbo for cheaper cost
         messages: [{ role: "user", content: prompt }],
       });
       const aiText = response.choices?.[0]?.message?.content ?? "";
@@ -55,13 +53,13 @@ const AISummary = ({ report }: { report: ReportProps }) => {
   }
 
   return (
-    <ScrollView className="pt-6 px-4 mb-10 bg-white">
+    <ScrollView className="pt-6 px-4 mb-16 bg-white">
       <View className="gap-4">
         <View className="flex-1 items-start justify-center">
           <Text className="text-2xl font-semibold">🤖 AI Summary</Text>
         </View>
 
-        <View className="gap-6">
+        <View className="gap-8 p-4">
           <TextInput
             value={summary}
             onChangeText={setSummary}

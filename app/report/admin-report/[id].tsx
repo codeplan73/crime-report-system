@@ -10,6 +10,7 @@ import AISummary from "../_components/AISummary";
 import Evidence from "../_components/Evidence";
 import ReportDetails from "../_components/ReportDetails";
 import TextWrapper from "../_components/TextWrapper";
+import UpdateStatus from "../_components/UpdateStatus";
 
 // ---- Main Screen with Tabs ----
 const Tab = createMaterialTopTabNavigator();
@@ -57,18 +58,21 @@ const ReportScreen = () => {
       {/* Top Tab Navigator */}
       <Tab.Navigator
         screenOptions={{
-          tabBarLabelStyle: { fontSize: 12, fontWeight: "bold" },
+          tabBarLabelStyle: { fontSize: 14, fontWeight: "bold" },
           tabBarIndicatorStyle: { backgroundColor: "#001C3B" },
           tabBarStyle: { backgroundColor: "#fff" },
         }}
       >
-        <Tab.Screen name="Report-Instance">
+        <Tab.Screen name="Report">
           {() => <ReportDetails report={report} />}
         </Tab.Screen>
         <Tab.Screen name="Evidence">
           {() => <Evidence report={report} />}
         </Tab.Screen>
-        <Tab.Screen name="AI-Summary">
+        <Tab.Screen name="Status">
+          {() => <UpdateStatus report={report} />}
+        </Tab.Screen>
+        <Tab.Screen name="Summary">
           {() => <AISummary report={report} />}
         </Tab.Screen>
       </Tab.Navigator>

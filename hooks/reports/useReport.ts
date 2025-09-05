@@ -94,3 +94,30 @@ export const useReportDetails = (id: number) => {
     },
   });
 };
+
+export const useUpdateReportStatus = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    async mutationFn({ id, status }: { id: number; status: string }) {
+      const { data, error } = await supabase
+        .from("reports")
+        .update({ status }) // ✅ fix here
+        .eq("id", id)
+        .select();
+
+      if (error) {
+        throw error;
+      }
+
+      return data;
+    },
+
+    async onSuccess() {
+      await queryClient.invalidateQueries({ queryKey: ["reports"] });
+    },
+    onError(error) {
+      console.log("Update Error:", error);
+    },
+  });
+};
