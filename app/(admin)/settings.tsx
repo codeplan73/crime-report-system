@@ -47,7 +47,7 @@ const Profile = () => {
             Account Settings
           </Text>
 
-          <Link asChild href="/(user)/profile">
+          <Link asChild href="/profile/edit">
             <TouchableOpacity className="bg-[#E1E2E7] rounded-xl px-5 py-4 flex flex-row items-center">
               <MaterialIcons name="person-outline" size={24} color="#374151" />
               <Text className="flex-1 ml-4 text-gray-700 text-base">
@@ -57,7 +57,7 @@ const Profile = () => {
             </TouchableOpacity>
           </Link>
 
-          <Link asChild href="/(user)/profile">
+          <Link asChild href="/profile/password">
             <TouchableOpacity className="bg-[#E1E2E7] rounded-xl px-5 py-4 flex flex-row items-center">
               <Ionicons name="lock-closed-outline" size={22} color="#374151" />
               <Text className="flex-1 ml-4 text-gray-700 text-base">
@@ -67,7 +67,7 @@ const Profile = () => {
             </TouchableOpacity>
           </Link>
 
-          <Link asChild href="/(user)/profile">
+          <Link asChild href="/(admin)/settings">
             <TouchableOpacity className="bg-[#E1E2E7] rounded-xl px-5 py-4 flex flex-row items-center">
               <Ionicons
                 name="notifications-outline"
@@ -88,7 +88,7 @@ const Profile = () => {
             Legal & Information
           </Text>
 
-          <Link asChild href="/(user)/profile">
+          <Link asChild href="/(admin)/settings">
             <TouchableOpacity className="bg-[#E1E2E7] rounded-xl px-5 py-4 flex flex-row items-center">
               <Ionicons
                 name="shield-checkmark-outline"
@@ -102,7 +102,7 @@ const Profile = () => {
             </TouchableOpacity>
           </Link>
 
-          <Link asChild href="/(user)/profile">
+          <Link asChild href="/(admin)/settings">
             <TouchableOpacity className="bg-[#E1E2E7] rounded-xl px-5 py-4 flex flex-row items-center">
               <Ionicons
                 name="document-text-outline"

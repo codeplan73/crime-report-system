@@ -18,25 +18,26 @@ const FormInput: React.FC<FormInputProps> = ({
   return (
     <View className="gap-1 w-full">
       {/* Label */}
-      <Text className="text-base text-slate-600 font-semibold">{label}</Text>
+      {label && (
+        <Text className="text-base text-slate-600 font-semibold">{label}</Text>
+      )}
 
       {/* Input Container */}
       <View className="flex-row items-center bg-white px-3 rounded-2xl border border-gray-300 w-full">
         <TextInput
-          className="flex-1 text-base text-black"
+          className="flex-1 text-base text-gray-900"
           value={value}
           onChangeText={onChangeText}
           placeholder={placeholder}
           placeholderTextColor="#888"
           keyboardType={keyboardType}
           autoCorrect={false}
-          autoCapitalize={"none"}
+          autoCapitalize="none"
           secureTextEntry={secureTextEntry}
           textContentType={textContentType}
-          textAlignVertical="top"
           style={{
-            paddingVertical: 10, // fixes clipping
-            minHeight: 45, // consistent height
+            paddingVertical: 12, // nice spacing
+            minHeight: 45,
           }}
           {...rest}
         />

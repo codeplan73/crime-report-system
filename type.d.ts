@@ -61,3 +61,13 @@ export interface ReportTimeline {
 export interface ReportDetails extends ReportProps {
   report_timeline: ReportTimeline[];
 }
+
+export interface User {
+  id?: string;
+  first_name: string;
+  last_name: string;
+  user_role: string[];
+  avatar_url: string;
+  status?: string;
+  email?: string;
+}

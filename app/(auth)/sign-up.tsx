@@ -59,6 +59,7 @@ const SignIn = () => {
           data: {
             first_name: form.first_name,
             last_name: form.last_name,
+            email: form.email,
           },
         },
       });
