@@ -13,6 +13,8 @@ const Profile = () => {
   const router = useRouter();
   const { profile } = useAuth();
 
+  const avatar = profile?.avatar_url ?? images.user;
+
   const handleLogout = async () => {
     try {
       await supabase.auth.signOut();
@@ -28,16 +30,18 @@ const Profile = () => {
         <Header title="Settings" />
 
         {/* Profile Info */}
+        {/* <View className="flex flex-col items-center gap-2 "> */}
         <View className="flex flex-col items-center gap-2 ">
           <Image
-            source={images.user}
-            className="h-[90px] w-[90px] rounded-full"
+            // source={images.user}
+            source={typeof avatar === "string" ? { uri: avatar } : avatar}
+            className="h-[200px] w-[200px] rounded-full"
           />
           <Text className="text-2xl font-semibold text-gray-900">
             {profile?.first_name}
             {profile?.last_name}
           </Text>
-          <Text className="text-gray-600 mb-2">{profile?.email}</Text>
+          <Text className="text-gray-600">{profile?.email}</Text>
           <ReportCrimeBtn title="Log Out" handlePress={handleLogout} />
         </View>
 

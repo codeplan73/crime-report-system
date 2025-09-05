@@ -10,6 +10,7 @@ import { Image, ScrollView, Text, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 const Profile = () => {
+  // const [avatar, setAvatar] = useState(profile?.avatar_url || images.user);
   const router = useRouter();
   const { profile } = useAuth();
 
@@ -22,6 +23,8 @@ const Profile = () => {
     }
   };
 
+  const avatar = profile?.avatar_url ?? images.user;
+
   return (
     <SafeAreaView className="flex-1 bg-[#FAF9FC] mb-20">
       <ScrollView contentContainerStyle={{ padding: 16, gap: 10 }}>
@@ -30,14 +33,15 @@ const Profile = () => {
         {/* Profile Info */}
         <View className="flex flex-col items-center gap-2 ">
           <Image
-            source={images.user}
-            className="h-[90px] w-[90px] rounded-full"
+            // source={images.user}
+            source={typeof avatar === "string" ? { uri: avatar } : avatar}
+            className="h-[200px] w-[200px] rounded-full"
           />
           <Text className="text-2xl font-semibold text-gray-900">
             {profile?.first_name}
             {profile?.last_name}
           </Text>
-          <Text className="text-gray-600 mb-2">{profile?.email}</Text>
+          <Text className="text-gray-600">{profile?.email}</Text>
           <ReportCrimeBtn title="Log Out" handlePress={handleLogout} />
         </View>
 
