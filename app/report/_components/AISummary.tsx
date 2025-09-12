@@ -39,7 +39,7 @@ const AISummary = ({ report }: { report: ReportProps }) => {
 
       // Call OpenAI
       const response = await openai.chat.completions.create({
-        model: "chatgpt-4o-latest", // you can use gpt-3.5-turbo for cheaper cost
+        model: "gpt-5", // you can use gpt-3.5-turbo for cheaper cost
         messages: [{ role: "user", content: prompt }],
       });
       const aiText = response.choices?.[0]?.message?.content ?? "";
